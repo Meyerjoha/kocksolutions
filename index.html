@@ -234,21 +234,20 @@
       <p>Interne Werkzeuge und Downloads an einem Ort.</p>
     </div>
     <div class="tools-panel">
-      <form id="toolsLoginForm" class="tools-login">
-        <div class="field">
-          <label for="toolsPassword">Passwort</label>
-          <input type="password" id="toolsPassword" name="password" autocomplete="current-password" required>
-        </div>
-        <button type="submit" class="btn btn-primary">Tools freischalten</button>
-        <p class="form-status" id="toolsLoginStatus" role="status" aria-live="polite"></p>
-      </form>
-      <div id="toolsContent" class="tools-content" hidden>
+      <div id="toolsContent" class="tools-content">
         <div class="tools-toolbar">
-          <p class="tools-notice">Hinweis: Der Passwortschutz blendet diese Seite nur in der Website frei. Dateien im öffentlichen Repository können weiterhin direkt aufgerufen werden.</p>
-          <button id="toolsLock" class="btn btn-outline" type="button">Sperren</button>
+          <p class="tools-notice">Die Programmliste ist öffentlich. Downloads werden über Nextcloud bereitgestellt.</p>
         </div>
-        <p id="toolsListStatus" class="form-status" role="status" aria-live="polite">Tools werden geladen ...</p>
-        <div id="toolsList" class="tools-list"></div>
+        <p id="toolsListStatus" class="form-status" role="status" aria-live="polite">Programme werden geladen ...</p>
+        <div id="toolsList" class="tools-list" aria-label="Programme"></div>
+        <section id="toolDetails" class="tool-details" aria-live="polite" hidden>
+          <div>
+            <p id="toolDetailsCategory" class="tool-type"></p>
+            <h3 id="toolDetailsName"></h3>
+            <p id="toolDetailsDescription"></p>
+          </div>
+          <div id="toolDetailsDownload" class="tool-actions"></div>
+        </section>
       </div>
     </div>
   </section>
@@ -276,15 +275,15 @@
   const logoTrigger = document.getElementById('logoTrigger');
   const lightshowOverlay = document.getElementById('lightshowOverlay');
   const lightshowEffectStatus = document.getElementById('lightshowEffectStatus');
-  const toolsLoginForm = document.getElementById('toolsLoginForm');
-  const toolsLoginStatus = document.getElementById('toolsLoginStatus');
-  const toolsContent = document.getElementById('toolsContent');
   const toolsList = document.getElementById('toolsList');
   const toolsListStatus = document.getElementById('toolsListStatus');
-  const toolsLock = document.getElementById('toolsLock');
+  const toolDetails = document.getElementById('toolDetails');
+  const toolDetailsCategory = document.getElementById('toolDetailsCategory');
+  const toolDetailsName = document.getElementById('toolDetailsName');
+  const toolDetailsDescription = document.getElementById('toolDetailsDescription');
+  const toolDetailsDownload = document.getElementById('toolDetailsDownload');
   const pageOrder = Array.from(pages);
   let lastPointerType = 'mouse';
-  const toolsPasswordHash = '51b05bbb2884529a7aaa074d3143d63449507a9866e57778a031988620074478';
 
   function showPage(id){
     const currentPage = document.querySelector('.page.active');
@@ -303,148 +302,112 @@
   }
 
   links.forEach(link => {
-    link.addEventListener('click', () => showPage(link.dataset.page));
+    link.addEventListener('click', () => {
+      showPage(link.dataset.page);
+      if (link.dataset.page === 'tools') loadTools();
+    });
   });
 
-  toolsLoginForm.addEventListener('submit', async event => {
-    event.preventDefault();
-    const passwordInput = document.getElementById('toolsPassword');
-    const submitButton = toolsLoginForm.querySelector('button[type="submit"]');
-    submitButton.disabled = true;
-    toolsLoginStatus.textContent = 'Passwort wird geprüft ...';
-    toolsLoginStatus.className = 'form-status is-sending';
-
-    try {
-      if (!window.crypto?.subtle) throw new Error('Die Passwortprüfung benötigt eine sichere HTTPS-Verbindung.');
-      const digest = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(passwordInput.value));
-      const enteredHash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
-      if (enteredHash !== toolsPasswordHash) throw new Error('Das Passwort ist nicht korrekt.');
-
-      passwordInput.value = '';
-      toolsLoginStatus.textContent = '';
-      toolsLoginForm.hidden = true;
-      toolsContent.hidden = false;
-      await loadTools();
-    } catch (error) {
-      toolsLoginStatus.textContent = error.message || 'Die Tools konnten nicht freigeschaltet werden.';
-      toolsLoginStatus.className = 'form-status is-error';
-    } finally {
-      submitButton.disabled = false;
-    }
-  });
-
-  toolsLock.addEventListener('click', () => {
-    toolsContent.hidden = true;
-    toolsLoginForm.hidden = false;
-    toolsLoginStatus.textContent = '';
-    toolsLoginStatus.className = 'form-status';
-    document.getElementById('toolsPassword').focus();
-  });
-
-  async function loadTools(directory = 'tools'){
-    toolsListStatus.textContent = 'Tools werden geladen ...';
+  async function loadTools(catalogPath = 'tools/catalog.json'){
+    toolsListStatus.textContent = 'Programme werden geladen ...';
     toolsListStatus.className = 'form-status is-sending';
     toolsList.replaceChildren();
+    toolDetails.hidden = true;
 
     try {
-      const url = `https://api.github.com/repos/Meyerjoha/kocksolutions/contents/${directory.split('/').map(encodeURIComponent).join('/')}`;
-      const response = await fetch(url, { headers: { Accept: 'application/vnd.github+json' } });
-      if (!response.ok) throw new Error(getToolDirectoryError(response, directory));
-      const entries = await response.json();
-      if (!Array.isArray(entries)) throw new Error('Die Tool-Liste vom Repository hat ein ungültiges Format.');
+      const response = await fetch(catalogPath, { cache: 'no-store' });
+      if (!response.ok) {
+        throw new Error(response.status === 404
+          ? 'Die Programmliste fehlt. Lege „catalog.json“ im Ordner „tools“ an.'
+          : `Die Programmliste konnte nicht geladen werden (HTTP ${response.status}).`);
+      }
+      const programs = await response.json();
+      if (!Array.isArray(programs)) throw new Error('Die Programmliste hat ein ungültiges Format.');
+      const ids = new Set();
+      programs.forEach(program => {
+        if (!program || typeof program.id !== 'string' || !program.id.trim()
+          || typeof program.name !== 'string' || !program.name.trim()
+          || typeof program.description !== 'string' || !program.description.trim()
+          || typeof program.category !== 'string' || !program.category.trim()
+          || (program.downloadUrl !== undefined && typeof program.downloadUrl !== 'string')) {
+          throw new Error('Ein Programmeintrag in „tools/catalog.json“ ist unvollständig oder ungültig.');
+        }
+        if (ids.has(program.id)) throw new Error(`Die Programm-ID „${program.id}“ ist mehrfach vergeben.`);
+        ids.add(program.id);
+        if (program.downloadUrl) {
+          let downloadUrl;
+          try {
+            downloadUrl = new URL(program.downloadUrl);
+          } catch {
+            throw new Error(`Der Nextcloud-Link für „${program.name}“ ist ungültig.`);
+          }
+          if (downloadUrl.protocol !== 'https:') {
+            throw new Error(`Der Nextcloud-Link für „${program.name}“ muss HTTPS verwenden.`);
+          }
+        }
+      });
 
-      const files = (await Promise.all(entries.map(async entry => {
-        if (entry.type === 'dir') return loadToolDirectory(entry.path);
-        return entry.type === 'file' && !entry.name.startsWith('.') ? [entry] : [];
-      }))).flat();
-
-      if (!files.length) {
-        toolsListStatus.textContent = 'Im Ordner „tools“ sind noch keine Tools hinterlegt.';
+      if (!programs.length) {
+        toolsListStatus.textContent = 'Es sind noch keine Programme eingetragen.';
         toolsListStatus.className = 'form-status';
         return;
       }
 
-      files.sort((first, second) => first.path.localeCompare(second.path, 'de'));
-      files.forEach(file => {
+      programs.forEach(program => {
         const item = document.createElement('article');
         item.className = 'tool-item';
-        const name = document.createElement('h3');
-        name.textContent = file.path.slice('tools/'.length);
-        const fileType = getToolFileType(file.name);
-        const typeLabel = document.createElement('p');
-        typeLabel.className = `tool-type tool-type-${fileType.kind}`;
-        typeLabel.textContent = fileType.label;
-        const size = document.createElement('p');
-        size.className = 'tool-size';
-        size.textContent = `${(file.size / 1024).toFixed(1)} KB`;
-        const actions = document.createElement('div');
-        actions.className = 'tool-actions';
-        if (fileType.kind === 'html' || fileType.kind === 'pdf') {
-          const openLink = document.createElement('a');
-          openLink.className = 'btn btn-outline';
-          openLink.href = file.path;
-          openLink.target = '_blank';
-          openLink.rel = 'noopener';
-          openLink.textContent = fileType.kind === 'html' ? 'HTML öffnen' : 'PDF öffnen';
-          actions.append(openLink);
-        }
-        if (fileType.kind !== 'html') {
-          const downloadLink = document.createElement('a');
-          downloadLink.className = 'btn btn-outline';
-          downloadLink.href = file.path;
-          downloadLink.download = file.name;
-          downloadLink.textContent = fileType.kind === 'program' ? 'Programm herunterladen' : 'Herunterladen';
-          actions.append(downloadLink);
-        }
-        item.append(name, typeLabel, size, actions);
+        const selectButton = document.createElement('button');
+        selectButton.className = 'tool-select';
+        selectButton.type = 'button';
+        selectButton.setAttribute('aria-pressed', 'false');
+        const name = document.createElement('span');
+        name.className = 'tool-name';
+        name.textContent = program.name;
+        const category = document.createElement('span');
+        category.className = 'tool-type';
+        category.textContent = program.category;
+        selectButton.append(name, category);
+        selectButton.addEventListener('click', () => selectTool(program, selectButton));
+        item.append(selectButton);
         toolsList.append(item);
       });
 
-      toolsListStatus.textContent = `${files.length} ${files.length === 1 ? 'Tool' : 'Tools'} verfügbar.`;
+      toolsListStatus.textContent = `${programs.length} ${programs.length === 1 ? 'Programm' : 'Programme'} verfügbar.`;
       toolsListStatus.className = 'form-status';
     } catch (error) {
       toolsListStatus.textContent = error instanceof TypeError
-        ? 'GitHub ist gerade nicht erreichbar. Prüfe deine Internetverbindung und versuche es erneut.'
-        : error.message || 'Die Tool-Liste konnte nicht geladen werden.';
+        ? 'Die Programmliste ist gerade nicht erreichbar. Prüfe deine Internetverbindung und versuche es erneut.'
+        : error.message || 'Die Programmliste konnte nicht geladen werden.';
       toolsListStatus.className = 'form-status is-error';
     }
   }
 
-  function getToolDirectoryError(response, directory){
-    if (response.status === 404) {
-      return directory === 'tools'
-        ? 'Der Ordner „tools“ wurde noch nicht auf GitHub veröffentlicht. Füge Dateien zum lokalen tools-Ordner hinzu und veröffentliche ihn auf dem Branch main.'
-        : `Der Unterordner „${directory}“ wurde auf GitHub nicht gefunden.`;
-    }
-    if (response.status === 403 || response.status === 429) {
-      return 'GitHub begrenzt gerade die Anfragen. Bitte warte kurz und versuche es erneut.';
-    }
-    return `GitHub konnte den Ordner „${directory}“ nicht laden (HTTP ${response.status}).`;
-  }
+  function selectTool(program, selectButton){
+    toolsList.querySelectorAll('.tool-select').forEach(button => {
+      const isSelected = button === selectButton;
+      button.setAttribute('aria-pressed', String(isSelected));
+      button.closest('.tool-item').classList.toggle('is-selected', isSelected);
+    });
+    toolDetailsCategory.textContent = program.category;
+    toolDetailsName.textContent = program.name;
+    toolDetailsDescription.textContent = program.description;
+    toolDetailsDownload.replaceChildren();
 
-  function getToolFileType(fileName){
-    const extension = fileName.split('.').pop().toLowerCase();
-    if (['html', 'htm', 'xhtml'].includes(extension)) return { kind: 'html', label: 'HTML-Seite' };
-    if (extension === 'pdf') return { kind: 'pdf', label: 'PDF-Dokument' };
-    if ([
-      'exe', 'msi', 'msix', 'appx', 'com', 'bat', 'cmd', 'scr', 'ps1',
-      'sh', 'bash', 'run', 'appimage', 'deb', 'rpm', 'dmg', 'pkg', 'apk', 'jar'
-    ].includes(extension)) {
-      return { kind: 'program', label: 'Programmdatei' };
+    if (program.downloadUrl) {
+      const downloadLink = document.createElement('a');
+      downloadLink.className = 'btn btn-primary';
+      downloadLink.href = program.downloadUrl;
+      downloadLink.target = '_blank';
+      downloadLink.rel = 'noopener noreferrer';
+      downloadLink.textContent = 'Über Nextcloud herunterladen';
+      toolDetailsDownload.append(downloadLink);
+    } else {
+      const placeholder = document.createElement('p');
+      placeholder.className = 'tool-download-placeholder';
+      placeholder.textContent = 'Demo: Nextcloud-Freigabelink wird noch ergänzt.';
+      toolDetailsDownload.append(placeholder);
     }
-    return { kind: 'file', label: 'Datei' };
-  }
-
-  async function loadToolDirectory(path){
-    const url = `https://api.github.com/repos/Meyerjoha/kocksolutions/contents/${path.split('/').map(encodeURIComponent).join('/')}`;
-    const response = await fetch(url, { headers: { Accept: 'application/vnd.github+json' } });
-    if (!response.ok) throw new Error(getToolDirectoryError(response, path));
-    const entries = await response.json();
-    if (!Array.isArray(entries)) throw new Error(`Der Tool-Ordner „${path}“ hat ein ungültiges Format.`);
-    return (await Promise.all(entries.map(async entry => {
-      if (entry.type === 'dir') return loadToolDirectory(entry.path);
-      return entry.type === 'file' && !entry.name.startsWith('.') ? [entry] : [];
-    }))).flat();
+    toolDetails.hidden = false;
   }
 
   navToggle.addEventListener('click', () => {
