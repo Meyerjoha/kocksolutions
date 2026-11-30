@@ -11,6 +11,22 @@
 
 <div class="ultra-dark-overlay" aria-hidden="true"></div>
 <div class="ultra-light-beam" aria-hidden="true"></div>
+<svg class="ultra-light-source" viewBox="0 0 1000 433.95652" aria-hidden="true">
+  <g class="ultra-head-inverted">
+    <g class="ultra-head-live">
+      <use href="website-images/moving-head-light.svg#moving-head-shell"></use>
+    </g>
+    <use class="ultra-head-fixed" href="website-images/moving-head-light.svg#moving-head-core"></use>
+    <g class="ultra-head-live">
+      <use href="website-images/moving-head-light.svg#moving-head-rays"></use>
+    </g>
+    <use class="ultra-head-fixed" href="website-images/moving-head-light.svg#moving-head-base"></use>
+    <g class="ultra-head-live">
+      <use href="website-images/moving-head-light.svg#moving-head-ray-shading"></use>
+      <circle class="ultra-head-origin" cx="649.8" cy="196.5" r="1"></circle>
+    </g>
+  </g>
+</svg>
 <div class="lightshow-overlay" id="lightshowOverlay" aria-hidden="true">
   <div class="lightshow-stage" aria-hidden="true">
     <svg class="lightshow-truss" viewBox="0 0 1200 150" preserveAspectRatio="none">
@@ -269,6 +285,9 @@
   const navToggle = document.getElementById('navToggle');
   const services = document.querySelectorAll('.service');
   const themeToggle = document.getElementById('themeToggle');
+  const ultraLightSource = document.querySelector('.ultra-light-source');
+  const ultraHeadOrigin = ultraLightSource.querySelector('.ultra-head-origin');
+  const ultraHeadMountAngle = Math.atan2(196.5 - 90.74743, 649.8 - 386.39119) * 180 / Math.PI;
   const contactForm = document.getElementById('contactForm');
   const formStatus = document.getElementById('formStatus');
   const successOverlay = document.getElementById('successOverlay');
@@ -521,9 +540,14 @@
     pointerPosition.y += (pointerTarget.y - pointerPosition.y) * 0.16;
     document.body.style.setProperty('--mouse-x', `${pointerPosition.x}px`);
     document.body.style.setProperty('--mouse-y', `${pointerPosition.y}px`);
-    const movingHead = themeToggle.getBoundingClientRect();
-    const sourceX = movingHead.left + movingHead.width / 2;
-    const sourceY = movingHead.top + movingHead.height / 2;
+    const movingHeadIcon = themeToggle.querySelector('img').getBoundingClientRect();
+    ultraLightSource.style.left = `${movingHeadIcon.left}px`;
+    ultraLightSource.style.top = `${movingHeadIcon.top}px`;
+    ultraLightSource.style.width = `${movingHeadIcon.width}px`;
+    ultraLightSource.style.height = `${movingHeadIcon.height}px`;
+    const movingHeadLens = ultraHeadOrigin.getBoundingClientRect();
+    const sourceX = movingHeadLens.left + movingHeadLens.width / 2;
+    const sourceY = movingHeadLens.top + movingHeadLens.height / 2;
     const angle = Math.atan2(pointerPosition.y - sourceY, pointerPosition.x - sourceX) * 180 / Math.PI - 90;
     const distance = Math.hypot(pointerPosition.x - sourceX, pointerPosition.y - sourceY);
     document.body.style.setProperty('--beam-x', `${sourceX}px`);
@@ -532,6 +556,7 @@
     document.body.style.setProperty('--beam-length', `${distance}px`);
     document.body.style.setProperty('--beam-end-x', `${pointerPosition.x}px`);
     document.body.style.setProperty('--beam-end-y', `${pointerPosition.y}px`);
+    document.body.style.setProperty('--head-rotation', `${-angle - 90 - ultraHeadMountAngle}deg`);
     requestAnimationFrame(animateLight);
   }
 
