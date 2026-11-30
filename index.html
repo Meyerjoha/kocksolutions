@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="Veranstaltungstechnik aus Aachen: Lichttechnik, Lichtdesign, Rigging und technische Planung für Ihre Veranstaltung.">
 <title>kocksolutions — ihr Event mit Happy End</title>
-<link rel="stylesheet" href="style.css?v=20261130-3">
-<link rel="stylesheet" href="service-animations.css?v=20261130-3">
+<link rel="stylesheet" href="style.css?v=20261201-1">
+<link rel="stylesheet" href="service-animations.css?v=20261201-1">
 <link rel="icon" href="website-images/branding/favicon.ico?v=2" sizes="any">
 <link rel="apple-touch-icon" href="website-images/branding/favicon.png?v=2">
 </head>
@@ -32,56 +32,81 @@
 </svg>
 <div class="lightshow-overlay" id="lightshowOverlay" aria-hidden="true">
   <div class="lightshow-stage" aria-hidden="true">
-    <div class="lightshow-ceiling-glow"></div>
-    <div class="lightshow-backwall"></div>
-    <div class="lightshow-ledwall"></div>
-    <div class="lightshow-stage-deck"></div>
-    <div class="lightshow-apron"></div>
-    <div class="lightshow-haze haze-back"></div>
-    <div class="lightshow-haze haze-front"></div>
-    <div class="lightshow-audience">
-      <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
-    </div>
-    <svg class="lightshow-truss" viewBox="0 0 1200 150" preserveAspectRatio="none">
-      <path class="truss-outline" d="M0 24H1200M0 54H1200M0 24V54M1200 24V54M0 24l60 30 60-30 60 30 60-30 60 30 60-30 60 30 60-30 60 30 60-30 60 30 60-30 60 30 60-30 60 30 60-30 60 30 60-30 60 30 60-30M0 54l60-30 60 30 60-30 60 30 60-30 60 30 60-30 60 30 60-30 60 30 60-30 60 30 60-30 60 30 60-30 60 30 60-30 60 30 60-30"/>
-      <path class="truss-outline truss-depth" d="M35 0H1165M35 30H1165M35 0V30M1165 0V30M35 0l56 30 56-30 56 30 56-30 56 30 56-30 56 30 56-30 56 30 56-30 56 30 56-30 56 30 56-30 56 30 56-30 56 30 56-30"/>
-      <path class="truss-highlight" d="M0 25H1200M0 53H1200"/>
-      <path class="truss-drop" d="M120 54v35M360 54v35M600 54v35M840 54v35M1080 54v35"/>
+    <div class="ls-vignette"></div>
+    <div class="ls-backdrop"></div>
+    <div class="ls-sidewall ls-sidewall-left"></div>
+    <div class="ls-sidewall ls-sidewall-right"></div>
+    <div class="ls-ledwall"></div>
+    <div class="ls-stage-floor"></div>
+    <div class="ls-front-edge"></div>
+    <div class="ls-haze ls-haze-back"></div>
+    <div class="ls-haze ls-haze-front"></div>
+    <div class="ls-audience"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+
+    <svg class="ls-rig" viewBox="0 0 1600 540" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="lsMetal" x1="0" x2="1">
+          <stop offset="0" stop-color="#212933"/>
+          <stop offset="0.5" stop-color="#5d6877"/>
+          <stop offset="1" stop-color="#1c232d"/>
+        </linearGradient>
+      </defs>
+      <rect x="55" y="92" width="1490" height="26" rx="6" fill="url(#lsMetal)"/>
+      <rect x="120" y="38" width="1360" height="22" rx="6" fill="url(#lsMetal)" opacity="0.64"/>
+      <g stroke="#778293" stroke-width="6" opacity="0.55">
+        <path d="M90 118 L130 92 L170 118 L210 92 L250 118 L290 92 L330 118 L370 92 L410 118 L450 92 L490 118 L530 92 L570 118 L610 92 L650 118 L690 92 L730 118 L770 92 L810 118 L850 92 L890 118 L930 92 L970 118 L1010 92 L1050 118 L1090 92 L1130 118 L1170 92 L1210 118 L1250 92 L1290 118 L1330 92 L1370 118 L1410 92 L1450 118 L1490 92"/>
+        <path d="M90 92 L130 118 L170 92 L210 118 L250 92 L290 118 L330 92 L370 118 L410 92 L450 118 L490 92 L530 118 L570 92 L610 118 L650 92 L690 118 L730 92 L770 118 L810 92 L850 118 L890 92 L930 118 L970 92 L1010 118 L1050 92 L1090 118 L1130 92 L1170 118 L1210 92 L1250 118 L1290 92 L1330 118 L1370 92 L1410 118 L1450 92 L1490 118"/>
+      </g>
+      <g stroke="#8a95a4" stroke-width="8" opacity="0.7">
+        <path d="M245 118V172M555 118V172M800 118V172M1045 118V172M1355 118V172"/>
+      </g>
+      <g opacity="0.7">
+        <rect x="85" y="92" width="16" height="220" rx="7" fill="url(#lsMetal)"/>
+        <rect x="1499" y="92" width="16" height="220" rx="7" fill="url(#lsMetal)"/>
+      </g>
     </svg>
-    <div class="moving-head moving-head-1"><span class="moving-head-yoke"><span class="moving-head-tilt"><span class="moving-head-beam"></span><span class="moving-head-body"><span class="moving-head-lens"></span></span></span></span></div>
-    <div class="moving-head moving-head-2"><span class="moving-head-yoke"><span class="moving-head-tilt"><span class="moving-head-beam"></span><span class="moving-head-body"><span class="moving-head-lens"></span></span></span></span></div>
-    <div class="moving-head moving-head-3"><span class="moving-head-yoke"><span class="moving-head-tilt"><span class="moving-head-beam"></span><span class="moving-head-body"><span class="moving-head-lens"></span></span></span></span></div>
-    <div class="moving-head moving-head-4"><span class="moving-head-yoke"><span class="moving-head-tilt"><span class="moving-head-beam"></span><span class="moving-head-body"><span class="moving-head-lens"></span></span></span></span></div>
-    <div class="moving-head moving-head-5"><span class="moving-head-yoke"><span class="moving-head-tilt"><span class="moving-head-beam"></span><span class="moving-head-body"><span class="moving-head-lens"></span></span></span></span></div>
-    <div class="blinder-rig blinder-rig-1"><span class="blinder-fixture"></span></div>
-    <div class="blinder-rig blinder-rig-2"><span class="blinder-fixture"></span></div>
-    <div class="blinder-rig blinder-rig-3"><span class="blinder-fixture"></span></div>
-    <div class="blinder-rig blinder-rig-4"><span class="blinder-fixture"></span></div>
-    <div class="blinder-rig blinder-rig-5"><span class="blinder-fixture"></span></div>
+
+    <div class="ls-fixture ls-fixture-1" style="--fixture-color:#58c4ff; --fixture-pan-start:-35deg; --fixture-pan-end:22deg; --fixture-tilt-start:2deg; --fixture-tilt-end:24deg;">
+      <span class="ls-fixture-hang"></span><span class="ls-fixture-yoke"><span class="ls-fixture-head"><span class="ls-fixture-lens"></span><span class="ls-fixture-display"></span></span></span><span class="ls-fixture-base"></span><span class="ls-beam ls-beam-core"></span><span class="ls-beam ls-beam-feather"></span>
+    </div>
+    <div class="ls-fixture ls-fixture-2" style="--fixture-color:#ff54aa; --fixture-pan-start:28deg; --fixture-pan-end:-26deg; --fixture-tilt-start:4deg; --fixture-tilt-end:28deg;">
+      <span class="ls-fixture-hang"></span><span class="ls-fixture-yoke"><span class="ls-fixture-head"><span class="ls-fixture-lens"></span><span class="ls-fixture-display"></span></span></span><span class="ls-fixture-base"></span><span class="ls-beam ls-beam-core"></span><span class="ls-beam ls-beam-feather"></span>
+    </div>
+    <div class="ls-fixture ls-fixture-3" style="--fixture-color:#ffd674; --fixture-pan-start:-12deg; --fixture-pan-end:14deg; --fixture-tilt-start:10deg; --fixture-tilt-end:30deg;">
+      <span class="ls-fixture-hang"></span><span class="ls-fixture-yoke"><span class="ls-fixture-head"><span class="ls-fixture-lens"></span><span class="ls-fixture-display"></span></span></span><span class="ls-fixture-base"></span><span class="ls-beam ls-beam-core"></span><span class="ls-beam ls-beam-feather"></span>
+    </div>
+    <div class="ls-fixture ls-fixture-4" style="--fixture-color:#6af0a7; --fixture-pan-start:24deg; --fixture-pan-end:-24deg; --fixture-tilt-start:0deg; --fixture-tilt-end:22deg;">
+      <span class="ls-fixture-hang"></span><span class="ls-fixture-yoke"><span class="ls-fixture-head"><span class="ls-fixture-lens"></span><span class="ls-fixture-display"></span></span></span><span class="ls-fixture-base"></span><span class="ls-beam ls-beam-core"></span><span class="ls-beam ls-beam-feather"></span>
+    </div>
+    <div class="ls-fixture ls-fixture-5" style="--fixture-color:#8b89ff; --fixture-pan-start:-30deg; --fixture-pan-end:32deg; --fixture-tilt-start:6deg; --fixture-tilt-end:26deg;">
+      <span class="ls-fixture-hang"></span><span class="ls-fixture-yoke"><span class="ls-fixture-head"><span class="ls-fixture-lens"></span><span class="ls-fixture-display"></span></span></span><span class="ls-fixture-base"></span><span class="ls-beam ls-beam-core"></span><span class="ls-beam ls-beam-feather"></span>
+    </div>
+
+    <div class="ls-blinder ls-blinder-1"><span class="ls-blinder-hang"></span><span class="ls-blinder-body"><span class="ls-blinder-cell"></span><span class="ls-blinder-cell"></span><span class="ls-blinder-cell"></span><span class="ls-blinder-cell"></span></span><span class="ls-blinder-beam"></span></div>
+    <div class="ls-blinder ls-blinder-2"><span class="ls-blinder-hang"></span><span class="ls-blinder-body"><span class="ls-blinder-cell"></span><span class="ls-blinder-cell"></span><span class="ls-blinder-cell"></span><span class="ls-blinder-cell"></span></span><span class="ls-blinder-beam"></span></div>
+    <div class="ls-blinder ls-blinder-3"><span class="ls-blinder-hang"></span><span class="ls-blinder-body"><span class="ls-blinder-cell"></span><span class="ls-blinder-cell"></span><span class="ls-blinder-cell"></span><span class="ls-blinder-cell"></span></span><span class="ls-blinder-beam"></span></div>
+    <div class="ls-blinder ls-blinder-4"><span class="ls-blinder-hang"></span><span class="ls-blinder-body"><span class="ls-blinder-cell"></span><span class="ls-blinder-cell"></span><span class="ls-blinder-cell"></span><span class="ls-blinder-cell"></span></span><span class="ls-blinder-beam"></span></div>
   </div>
+
   <div class="lightshow-colorwash" aria-hidden="true"></div>
   <div class="lightshow-lasers" aria-hidden="true"></div>
   <div class="lightshow-sparkles" aria-hidden="true"></div>
-  <div class="lightshow-flamejets" aria-hidden="true">
-    <span class="flamejet"></span>
-    <span class="flamejet"></span>
-    <span class="flamejet"></span>
-    <span class="flamejet"></span>
-  </div>
+  <div class="lightshow-flamejets" aria-hidden="true"><span class="flamejet"></span><span class="flamejet"></span><span class="flamejet"></span><span class="flamejet"></span></div>
+
   <div class="lightshow-ui">
     <div class="lightshow-intro">
-      <p class="lightshow-kicker mono">Interaktive Demo-Lichtshow</p>
+      <p class="lightshow-kicker mono">Virtuelle Bühnen-Lichtshow</p>
       <p class="lightshow-title"><em>Kocksolutions</em></p>
-      <p class="lightshow-subtitle">Mehr Tiefe, echte Bühnenanmutung und steuerbare Effekte direkt per Button.</p>
+      <p class="lightshow-subtitle">Neu aufgebaut mit realistischerem Bühnenbild, echter wirkenden Geräten und komplett neuen Steuerelementen.</p>
       <p class="lightshow-effect-status" id="lightshowEffectStatus" role="status" aria-live="polite">Effekte aus — wählen Sie unten einen Showeffekt.</p>
     </div>
     <div class="lightshow-controls" role="group" aria-label="Lichtshow-Steuerung">
-      <button class="lightshow-control" type="button" data-lightshow-effect="colorwash" aria-pressed="false"><span class="lightshow-control-title">Farbflächen</span><span class="lightshow-control-text">Weiche Washes und Bühnenfarbe</span></button>
-      <button class="lightshow-control" type="button" data-lightshow-effect="lasers" aria-pressed="false"><span class="lightshow-control-title">Laser</span><span class="lightshow-control-text">Scharfe AirFX-Lines</span></button>
-      <button class="lightshow-control" type="button" data-lightshow-effect="sparkles" aria-pressed="false"><span class="lightshow-control-title">Glitzer</span><span class="lightshow-control-text">Atmosphäre und Partikel</span></button>
-      <button class="lightshow-control" type="button" data-lightshow-effect="flamejets" aria-pressed="false"><span class="lightshow-control-title">Flamejets</span><span class="lightshow-control-text">Pyro-Look am Bühnenrand</span></button>
-      <button class="lightshow-control lightshow-control-accent" type="button" data-lightshow-action="blinder"><span class="lightshow-control-title">Blinder</span><span class="lightshow-control-text">Kurzer Full-Flash</span></button>
-      <button class="lightshow-control lightshow-control-muted" type="button" data-lightshow-action="reset"><span class="lightshow-control-title">Reset</span><span class="lightshow-control-text">Alle Effekte ausschalten</span></button>
+      <button class="lightshow-control" type="button" data-lightshow-effect="colorwash" aria-pressed="false"><span class="lightshow-control-icon lightshow-icon-wash" aria-hidden="true"></span><span class="lightshow-control-copy"><span class="lightshow-control-title">Farbflächen</span><span class="lightshow-control-text">Weiche Bühnen-Washes</span></span></button>
+      <button class="lightshow-control" type="button" data-lightshow-effect="lasers" aria-pressed="false"><span class="lightshow-control-icon lightshow-icon-laser" aria-hidden="true"></span><span class="lightshow-control-copy"><span class="lightshow-control-title">Laser</span><span class="lightshow-control-text">Mehrstrahl-Air-Effekt</span></span></button>
+      <button class="lightshow-control" type="button" data-lightshow-effect="sparkles" aria-pressed="false"><span class="lightshow-control-icon lightshow-icon-spark" aria-hidden="true"></span><span class="lightshow-control-copy"><span class="lightshow-control-title">Atmosphäre</span><span class="lightshow-control-text">Partikel und Glitzer</span></span></button>
+      <button class="lightshow-control" type="button" data-lightshow-effect="flamejets" aria-pressed="false"><span class="lightshow-control-icon lightshow-icon-flame" aria-hidden="true"></span><span class="lightshow-control-copy"><span class="lightshow-control-title">Flamejets</span><span class="lightshow-control-text">Pyro-Look vorne</span></span></button>
+      <button class="lightshow-control lightshow-control-accent" type="button" data-lightshow-action="blinder"><span class="lightshow-control-icon lightshow-icon-blinder" aria-hidden="true"></span><span class="lightshow-control-copy"><span class="lightshow-control-title">Blinder</span><span class="lightshow-control-text">Publikumsflash</span></span></button>
+      <button class="lightshow-control lightshow-control-muted" type="button" data-lightshow-action="reset"><span class="lightshow-control-icon lightshow-icon-reset" aria-hidden="true"></span><span class="lightshow-control-copy"><span class="lightshow-control-title">Reset</span><span class="lightshow-control-text">Alle Effekte aus</span></span></button>
     </div>
   </div>
   <button class="lightshow-close" id="lightshowClose" type="button">Lichtshow schließen ×</button>
