@@ -1,0 +1,1 @@
+Lichtshow 3.0 – Blinder Edition. Vorhandene Website-Dateien überschreiben, website-images und tools zusammenführen. Die bisherige Lichtshow wurde ersetzt. SVG-Reflektoren sind stilisierte technische Simulation, keine fotometrische Berechnung. Flash ist ein einzelner Impuls mit Sperrzeit.
