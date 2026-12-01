@@ -99,6 +99,38 @@ box('fixed',0,-13,0,38,26,32,[34,38,43],3);box('fixed',0,-13,16.5,31,16,2,[12,15
 for(let i=0;i<5;i++)box('fixed',-12+i*6,-8,17.8,2,7,1,[6,9,12],.4);
 box('fixed',0,-30,1,7,1,7,[48,98,72],.3);const laserFaces=faces.splice(0);
 
+// Stationary overhead chain hoist, motor housing, gearbox, chain bag and suspension.
+box('fixed',0,-14,0,10,5,12,[81,85,90],1);
+box('fixed',0,-10,0,7,5,9,[57,61,65],1);
+box('fixed',0,0,0,39,19,23,[36,39,43],2.7);
+box('fixed',-16,0,0,8,17,21,[49,53,57],1.7);
+rings('fixed',[[15,9,9],[20,9,9],[25,7,7],[27,6,6]],[43,47,51],20,p=>[p[1],p[0],p[2]]);
+for(let i=0;i<5;i++)rings('fixed',[[16+i*1.7,9.3,9.3],[16.7+i*1.7,9.3,9.3]],[31,34,38],16,p=>[p[1],p[0],p[2]]);
+box('fixed',-4,-1,12,23,11,1.8,[23,26,29],1);
+box('fixed',-6,-1,13.2,12,4,0.8,[83,87,89],.3);
+for(const x of [-14,6])for(const y of [-4,3])rings('fixed',[[13,1.1,1.1],[13.7,1.1,1.1]],[94,97,100],8,p=>[x+p[0],y+p[2],p[1]]);
+box('fixed',0,10,0,9,4,9,[52,56,60],1);
+// Chain collection bag with raised lip and rounded bottom.
+box('fixed',-25,5,-4,12,4,15,[62,65,68],1);
+box('fixed',-25,12,-4,15,12,16,[22,25,29],2);
+box('fixed',-25,18,-4,12,4,13,[20,22,25],1.5);
+box('fixed',-25,6,-4,16,2,17,[51,54,57],.8);
+const hoistFaces=faces.splice(0);
+// Oval steel chain links with alternating 90 degree orientation, and curved hook.
+function loopMesh(rx,ry,tube,from,to,orient=0,steps=12){
+ const seg=6,point=(a,b)=>{const x=(rx+tube*Math.cos(b))*Math.cos(a),y=(ry+tube*Math.cos(b))*Math.sin(a),z=tube*Math.sin(b);return pan([x,y,z],orient)};
+ for(let i=0;i<steps;i++)for(let j=0;j<seg;j++){
+  const a=from+(to-from)*i/steps,b=from+(to-from)*(i+1)/steps,u=TAU*j/seg,v=TAU*(j+1)/seg;
+  face('fixed',[point(a,u),point(b,u),point(b,v),point(a,v)],[98,104,111]);
+ }
+ return faces.splice(0);
+}
+const linkFaces=[loopMesh(1.65,2.7,.62,0,TAU,0,10),loopMesh(1.65,2.7,.62,0,TAU,Math.PI/2,10)];
+const hookCurve=loopMesh(3.1,3.8,1.25,-Math.PI/2,Math.PI*1.17,0,16);
+box('fixed',0,-5,0,4,4,4,[84,89,94],.6);
+box('fixed',0,1,0,1,6,1,[128,132,137],.25);
+const hookFaces=hookCurve.concat(faces.splice(0));
+
 function transform(p,group,a,b){if(group==='base'||group==='fixed')return p;if(group==='head')p=add(tilt(p,b),[0,44,0]);return pan(p,a)}
 // Depth-tested rasterization: per-fragment occlusion, not polygon-center sorting.
 function createRenderer(canvas){
@@ -136,7 +168,13 @@ function createRenderer(canvas){
   }ctx.putImageData(image,0,0);
  }
  function end(){if(!gl){rasterize();return;}gl.useProgram(program);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(position);gl.vertexAttribPointer(position,3,gl.FLOAT,false,24,0);gl.enableVertexAttribArray(colorLoc);gl.vertexAttribPointer(colorLoc,3,gl.FLOAT,false,24,12);gl.drawArrays(gl.TRIANGLES,0,vertices.length/6);}
- return {begin,end,laser:(x,y,s)=>draw(laserFaces,x,y,s,0,0,0,[0,0,0]),fx:(x,y,s,flame)=>draw(flame?flameFaces:sparkFaces,x,y,s,0,0,0,[0,0,0]),mode:gl?'webgl-depth':'software-depth',moving:(...args)=>draw(movingFaces,...args),blinder:(x,y,s,level)=>draw(blinderFaces,x,y,s,0,0,level,[255,Math.round(135+105*level),Math.round(54+166*level)])};
+ return {begin,end,hoist:(x,y,topChord)=>{
+  draw(hoistFaces,x,y,1,0,0,0,[0,0,0]);
+  const start=y+12,end=topChord-6;
+  const count=Math.max(0,Math.floor((end-start)/4.3));
+  for(let i=0;i<count;i++)draw(linkFaces[i%2],x,end-i*4.3,1,0,0,0,[0,0,0]);
+  draw(hookFaces,x,topChord-3,1,0,0,0,[0,0,0]);
+ },laser:(x,y,s)=>draw(laserFaces,x,y,s,0,0,0,[0,0,0]),fx:(x,y,s,flame)=>draw(flame?flameFaces:sparkFaces,x,y,s,0,0,0,[0,0,0]),mode:gl?'webgl-depth':'software-depth',moving:(...args)=>draw(movingFaces,...args),blinder:(x,y,s,level)=>draw(blinderFaces,x,y,s,0,0,level,[255,Math.round(135+105*level),Math.round(54+166*level)])};
 }
 function optical(a,b){return {axis:pan(tilt([0,1,0],b),a),lens:transform([0,35,0],'head',a,b),project:P};}
 window.KockMovingHead={createRenderer,optical};

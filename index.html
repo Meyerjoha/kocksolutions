@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="Veranstaltungstechnik aus Aachen: Lichttechnik, Lichtdesign, Rigging und technische Planung für Ihre Veranstaltung.">
 <title>kocksolutions — ihr Event mit Happy End</title>
-<link rel="stylesheet" href="style.css?v=20261201-show2">
+<link rel="stylesheet" href="style.css?v=20261201-hoist-icon1">
 <link rel="stylesheet" href="service-animations.css?v=20261201-flash5">
 <link rel="icon" href="website-images/branding/favicon.ico?v=2" sizes="any">
 <link rel="apple-touch-icon" href="website-images/branding/favicon.png?v=2">
@@ -14,7 +14,6 @@
 
 <div class="ultra-dark-overlay" aria-hidden="true"></div>
 <div class="ultra-light-beam" aria-hidden="true"></div>
-<canvas class="ultra-light-source" id="ultraFixture" aria-hidden="true"></canvas>
 <div class="lightshow-overlay" id="lightshowOverlay" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Lichtshow mit Blindern und Moving Heads" inert>
 <div class="blinder-stage-new"><svg class="blinder-rig-new" viewBox="0 0 1280 520" role="img" aria-label="Bühne mit vier Halogenblindern und sechs kopfüber montierten Moving Heads an einer durchgehenden Traverse" preserveAspectRatio="xMidYMin meet"><defs><linearGradient id="metal" x2="0" y2="1"><stop stop-color="#73777a"/><stop offset=".15" stop-color="#303336"/><stop offset=".5" stop-color="#111315"/><stop offset="1" stop-color="#343638"/></linearGradient><radialGradient id="reflect"><stop stop-color="#171719"/><stop offset=".24" stop-color="#a19b91"/><stop offset=".47" stop-color="#4c4945"/><stop offset=".78" stop-color="#96938c"/><stop offset="1" stop-color="#28292a"/></radialGradient><radialGradient id="glass"><stop stop-color="#fffdf1"/><stop offset=".36" stop-color="#fff5dd"/><stop offset=".8" stop-color="#ffe5b1"/><stop offset="1" stop-color="#e8bb78"/></radialGradient><radialGradient id="bloom"><stop stop-color="#fff4d2" stop-opacity="1"/><stop offset=".2" stop-color="#ffe7bd" stop-opacity=".65"/><stop offset="1" stop-color="#ffb04a" stop-opacity="0"/></radialGradient><linearGradient id="haze" x2="0" y2="1"><stop stop-color="#ffcf90" stop-opacity=".19"/><stop offset="1" stop-color="#ffcf90" stop-opacity="0"/></linearGradient><filter id="mh-soft" x="-80%" y="-15%" width="260%" height="130%"><feGaussianBlur stdDeviation="5"/></filter>
 <linearGradient id="mh-ray-0" x1="0" x2="0" y1="0" y2="400" gradientUnits="userSpaceOnUse"><stop stop-color="#85b9ff" stop-opacity=".85"/><stop offset=".15" stop-color="#85b9ff" stop-opacity=".52"/><stop offset=".65" stop-color="#85b9ff" stop-opacity=".20"/><stop offset="1" stop-color="#85b9ff" stop-opacity="0"/></linearGradient><radialGradient id="mh-glow-0"><stop stop-color="#85b9ff" stop-opacity=".53"/><stop offset=".25" stop-color="#85b9ff" stop-opacity=".16"/><stop offset="1" stop-color="#85b9ff" stop-opacity="0"/></radialGradient><linearGradient id="mh-ray-1" x1="0" x2="0" y1="0" y2="400" gradientUnits="userSpaceOnUse"><stop stop-color="#a5d9ff" stop-opacity=".85"/><stop offset=".15" stop-color="#a5d9ff" stop-opacity=".52"/><stop offset=".65" stop-color="#a5d9ff" stop-opacity=".20"/><stop offset="1" stop-color="#a5d9ff" stop-opacity="0"/></linearGradient><radialGradient id="mh-glow-1"><stop stop-color="#a5d9ff" stop-opacity=".53"/><stop offset=".25" stop-color="#a5d9ff" stop-opacity=".16"/><stop offset="1" stop-color="#a5d9ff" stop-opacity="0"/></radialGradient><linearGradient id="mh-ray-2" x1="0" x2="0" y1="0" y2="400" gradientUnits="userSpaceOnUse"><stop stop-color="#ffe2ab" stop-opacity=".85"/><stop offset=".15" stop-color="#ffe2ab" stop-opacity=".52"/><stop offset=".65" stop-color="#ffe2ab" stop-opacity=".20"/><stop offset="1" stop-color="#ffe2ab" stop-opacity="0"/></linearGradient><radialGradient id="mh-glow-2"><stop stop-color="#ffe2ab" stop-opacity=".53"/><stop offset=".25" stop-color="#ffe2ab" stop-opacity=".16"/><stop offset="1" stop-color="#ffe2ab" stop-opacity="0"/></radialGradient><linearGradient id="mh-ray-3" x1="0" x2="0" y1="0" y2="400" gradientUnits="userSpaceOnUse"><stop stop-color="#ffe2ab" stop-opacity=".85"/><stop offset=".15" stop-color="#ffe2ab" stop-opacity=".52"/><stop offset=".65" stop-color="#ffe2ab" stop-opacity=".20"/><stop offset="1" stop-color="#ffe2ab" stop-opacity="0"/></linearGradient><radialGradient id="mh-glow-3"><stop stop-color="#ffe2ab" stop-opacity=".53"/><stop offset=".25" stop-color="#ffe2ab" stop-opacity=".16"/><stop offset="1" stop-color="#ffe2ab" stop-opacity="0"/></radialGradient><linearGradient id="mh-ray-4" x1="0" x2="0" y1="0" y2="400" gradientUnits="userSpaceOnUse"><stop stop-color="#a5d9ff" stop-opacity=".85"/><stop offset=".15" stop-color="#a5d9ff" stop-opacity=".52"/><stop offset=".65" stop-color="#a5d9ff" stop-opacity=".20"/><stop offset="1" stop-color="#a5d9ff" stop-opacity="0"/></linearGradient><radialGradient id="mh-glow-4"><stop stop-color="#a5d9ff" stop-opacity=".53"/><stop offset=".25" stop-color="#a5d9ff" stop-opacity=".16"/><stop offset="1" stop-color="#a5d9ff" stop-opacity="0"/></radialGradient><linearGradient id="mh-ray-5" x1="0" x2="0" y1="0" y2="400" gradientUnits="userSpaceOnUse"><stop stop-color="#85b9ff" stop-opacity=".85"/><stop offset=".15" stop-color="#85b9ff" stop-opacity=".52"/><stop offset=".65" stop-color="#85b9ff" stop-opacity=".20"/><stop offset="1" stop-color="#85b9ff" stop-opacity="0"/></linearGradient><radialGradient id="mh-glow-5"><stop stop-color="#85b9ff" stop-opacity=".53"/><stop offset=".25" stop-color="#85b9ff" stop-opacity=".16"/><stop offset="1" stop-color="#85b9ff" stop-opacity="0"/></radialGradient><linearGradient id="rigTube" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#373b40"/><stop offset=".25" stop-color="#62686d"/><stop offset=".46" stop-color="#3d4146"/><stop offset="1" stop-color="#181b1e"/></linearGradient><linearGradient id="stageCurtain" x2="0" y2="1"><stop stop-color="#121419"/><stop offset=".45" stop-color="#090b0f"/><stop offset="1" stop-color="#040506"/></linearGradient><linearGradient id="deckShade" x2="0" y2="1"><stop stop-color="#101217"/><stop offset="1" stop-color="#040506"/></linearGradient><radialGradient id="poolBlue"><stop stop-color="#a9caff" stop-opacity=".18"/><stop offset="1" stop-color="#6c9cdc" stop-opacity="0"/></radialGradient><radialGradient id="poolWarm"><stop stop-color="#ffe2ab" stop-opacity=".16"/><stop offset="1" stop-color="#ffd39b" stop-opacity="0"/></radialGradient><filter id="mh-core-soft" x="-30%" y="-15%" width="160%" height="130%"><feGaussianBlur stdDeviation="1.7"/></filter></defs><g id="rigBackdrop"><rect id="rigCurtain" x="0" y="0" width="1280" height="520" fill="url(#stageCurtain)"/><path id="curtainSeams" fill="none" stroke="#16191e" stroke-width=".7" opacity=".45"/><rect id="rigDeck" x="0" y="446" width="1280" height="74" fill="url(#deckShade)"/><g id="stageDetails"></g><path id="deckEdge" fill="none" stroke="#2a2d32" stroke-width="1" opacity=".6"/></g><g id="rigPools" class="mh-emitting"><ellipse data-mh-pool="0" cx="0" cy="446" rx="36" ry="6" fill="url(#poolBlue)"/><ellipse data-mh-pool="1" cx="0" cy="446" rx="36" ry="6" fill="url(#poolBlue)"/><ellipse data-mh-pool="2" cx="0" cy="446" rx="36" ry="6" fill="url(#poolWarm)"/><ellipse data-mh-pool="3" cx="0" cy="446" rx="36" ry="6" fill="url(#poolWarm)"/><ellipse data-mh-pool="4" cx="0" cy="446" rx="36" ry="6" fill="url(#poolBlue)"/><ellipse data-mh-pool="5" cx="0" cy="446" rx="36" ry="6" fill="url(#poolBlue)"/></g><g class="mh-rays"><g class="mh-beam-pivot" data-mh-index="0" transform=""><g class="mh-emitting"><path d="M-19 -50 L-59 -470 H59 L19 -50 Z" fill="url(#mh-ray-0)" filter="url(#mh-soft)" opacity=".28"/><path d="M-15 -50 L-34 -470 H34 L15 -50 Z" fill="url(#mh-ray-0)" opacity=".45" filter="url(#mh-core-soft)"/></g></g><g class="mh-beam-pivot" data-mh-index="1" transform=""><g class="mh-emitting"><path d="M-19 -50 L-59 -470 H59 L19 -50 Z" fill="url(#mh-ray-1)" filter="url(#mh-soft)" opacity=".28"/><path d="M-15 -50 L-34 -470 H34 L15 -50 Z" fill="url(#mh-ray-1)" opacity=".45" filter="url(#mh-core-soft)"/></g></g><g class="mh-beam-pivot" data-mh-index="2" transform=""><g class="mh-emitting"><path d="M-19 -50 L-59 -470 H59 L19 -50 Z" fill="url(#mh-ray-2)" filter="url(#mh-soft)" opacity=".28"/><path d="M-15 -50 L-34 -470 H34 L15 -50 Z" fill="url(#mh-ray-2)" opacity=".45" filter="url(#mh-core-soft)"/></g></g><g class="mh-beam-pivot" data-mh-index="3" transform=""><g class="mh-emitting"><path d="M-19 -50 L-59 -470 H59 L19 -50 Z" fill="url(#mh-ray-3)" filter="url(#mh-soft)" opacity=".28"/><path d="M-15 -50 L-34 -470 H34 L15 -50 Z" fill="url(#mh-ray-3)" opacity=".45" filter="url(#mh-core-soft)"/></g></g><g class="mh-beam-pivot" data-mh-index="4" transform=""><g class="mh-emitting"><path d="M-19 -50 L-59 -470 H59 L19 -50 Z" fill="url(#mh-ray-4)" filter="url(#mh-soft)" opacity=".28"/><path d="M-15 -50 L-34 -470 H34 L15 -50 Z" fill="url(#mh-ray-4)" opacity=".45" filter="url(#mh-core-soft)"/></g></g><g class="mh-beam-pivot" data-mh-index="5" transform=""><g class="mh-emitting"><path d="M-19 -50 L-59 -470 H59 L19 -50 Z" fill="url(#mh-ray-5)" filter="url(#mh-soft)" opacity=".28"/><path d="M-15 -50 L-34 -470 H34 L15 -50 Z" fill="url(#mh-ray-5)" opacity=".45" filter="url(#mh-core-soft)"/></g></g></g><g id="laserRays" pointer-events="none"></g><g id="hoists" pointer-events="none"></g><g id="fullTruss"><path id="trussBackBraces" fill="none" stroke="#292d31" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path id="trussFrontBraces" fill="none" stroke="#454a50" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path id="trussDepth" fill="none" stroke="#383d42" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><rect id="trussBackTop" x="0" y="34" width="1280" height="5" fill="url(#rigTube)"/><rect id="trussBackBottom" x="0" y="65" width="1280" height="5" fill="url(#rigTube)"/><rect id="trussTop" x="0" y="43" width="1280" height="6" fill="url(#rigTube)"/><rect id="trussBottom" x="0" y="78" width="1280" height="6" fill="url(#rigTube)"/><path id="trussJoins" fill="none" stroke="#15171a" stroke-width="1.5"/><path id="trussSuspension" fill="none" stroke="#51565d" stroke-width="1.5"/></g><g id="rigBlinders"><g data-blinder-index="0"><circle cx="-40.5" cy="17" r="58" fill="url(#bloom)" class="lamp-bloom"/><circle cx="-13.5" cy="17" r="58" fill="url(#bloom)" class="lamp-bloom"/><circle cx="13.5" cy="17" r="58" fill="url(#bloom)" class="lamp-bloom"/><circle cx="40.5" cy="17" r="58" fill="url(#bloom)" class="lamp-bloom"/></g><g data-blinder-index="1"><circle cx="-40.5" cy="17" r="58" fill="url(#bloom)" class="lamp-bloom"/><circle cx="-13.5" cy="17" r="58" fill="url(#bloom)" class="lamp-bloom"/><circle cx="13.5" cy="17" r="58" fill="url(#bloom)" class="lamp-bloom"/><circle cx="40.5" cy="17" r="58" fill="url(#bloom)" class="lamp-bloom"/></g><g data-blinder-index="2"><circle cx="-40.5" cy="17" r="58" fill="url(#bloom)" class="lamp-bloom"/><circle cx="-13.5" cy="17" r="58" fill="url(#bloom)" class="lamp-bloom"/><circle cx="13.5" cy="17" r="58" fill="url(#bloom)" class="lamp-bloom"/><circle cx="40.5" cy="17" r="58" fill="url(#bloom)" class="lamp-bloom"/></g><g data-blinder-index="3"><circle cx="-40.5" cy="17" r="58" fill="url(#bloom)" class="lamp-bloom"/><circle cx="-13.5" cy="17" r="58" fill="url(#bloom)" class="lamp-bloom"/><circle cx="13.5" cy="17" r="58" fill="url(#bloom)" class="lamp-bloom"/><circle cx="40.5" cy="17" r="58" fill="url(#bloom)" class="lamp-bloom"/></g></g><g id="rigHeads"><g data-mh-mount="0" transform="translate(64 110)"><rect x="-11" y="-33" width="22" height="5" rx="2" fill="#373b40" stroke="#686c70" stroke-width=".6"/><path d="M-7 -29v5m14 -5v5" stroke="#737980" stroke-width="2"/><rect x="-23" y="-27" width="46" height="5" rx="1" fill="#30353a" stroke="#50565b" stroke-width=".6"/></g><g data-mh-mount="1" transform="translate(264 110)"><rect x="-11" y="-33" width="22" height="5" rx="2" fill="#373b40" stroke="#686c70" stroke-width=".6"/><path d="M-7 -29v5m14 -5v5" stroke="#737980" stroke-width="2"/><rect x="-23" y="-27" width="46" height="5" rx="1" fill="#30353a" stroke="#50565b" stroke-width=".6"/></g><g data-mh-mount="2" transform="translate(464 110)"><rect x="-11" y="-33" width="22" height="5" rx="2" fill="#373b40" stroke="#686c70" stroke-width=".6"/><path d="M-7 -29v5m14 -5v5" stroke="#737980" stroke-width="2"/><rect x="-23" y="-27" width="46" height="5" rx="1" fill="#30353a" stroke="#50565b" stroke-width=".6"/></g><g data-mh-mount="3" transform="translate(664 110)"><rect x="-11" y="-33" width="22" height="5" rx="2" fill="#373b40" stroke="#686c70" stroke-width=".6"/><path d="M-7 -29v5m14 -5v5" stroke="#737980" stroke-width="2"/><rect x="-23" y="-27" width="46" height="5" rx="1" fill="#30353a" stroke="#50565b" stroke-width=".6"/></g><g data-mh-mount="4" transform="translate(864 110)"><rect x="-11" y="-33" width="22" height="5" rx="2" fill="#373b40" stroke="#686c70" stroke-width=".6"/><path d="M-7 -29v5m14 -5v5" stroke="#737980" stroke-width="2"/><rect x="-23" y="-27" width="46" height="5" rx="1" fill="#30353a" stroke="#50565b" stroke-width=".6"/></g><g data-mh-mount="5" transform="translate(1064 110)"><rect x="-11" y="-33" width="22" height="5" rx="2" fill="#373b40" stroke="#686c70" stroke-width=".6"/><path d="M-7 -29v5m14 -5v5" stroke="#737980" stroke-width="2"/><rect x="-23" y="-27" width="46" height="5" rx="1" fill="#30353a" stroke="#50565b" stroke-width=".6"/></g></g></svg><canvas class="fx-particles" aria-hidden="true"></canvas><canvas class="mh-geometry" aria-hidden="true"></canvas></div>
@@ -24,7 +23,15 @@
   <div class="logo" id="logoTrigger" role="button" tabindex="0" aria-label="Lichtshow starten"><img decoding="async" src="website-images/branding/Kocksolutions_Wortmarke.png?v=2" alt="Kocksolutions"></div>
   <button class="nav-toggle" id="navToggle" type="button" aria-label="Menü öffnen" aria-controls="navLinks" aria-expanded="false">☰</button>
   <button class="theme-toggle" id="themeToggle" type="button" aria-label="Lightmode aktivieren" title="Light-/Darkmode wechseln">
-    <svg viewBox="0 0 56 48" width="48" height="42" aria-hidden="true"><rect x="12" y="3" width="32" height="9" rx="2" fill="currentColor"/><path d="M16 12v18m24-18v18" stroke="currentColor" stroke-width="5"/><rect x="19" y="15" width="18" height="23" rx="6" fill="currentColor"/><ellipse cx="28" cy="38" rx="9" ry="4" fill="#9bc9ef"/></svg>
+    <svg id="themeFixtureIcon" viewBox="0 0 56 48" width="48" height="42" aria-hidden="true">
+      <rect x="12" y="3" width="32" height="9" rx="2" fill="currentColor"/>
+      <ellipse cx="28" cy="13" rx="10" ry="3" fill="currentColor"/>
+      <path id="iconYokeBack" d="M16 25V16H40V25" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path id="iconHead" d="M19 18H37V34Q37 38 33 38H23Q19 38 19 34Z" fill="currentColor" stroke="var(--bg)" stroke-width="1"/>
+      <path id="iconLens" d="M19 38A9 4 0 1 0 37 38A9 4 0 1 0 19 38Z" fill="#9bc9ef" stroke="var(--bg)" stroke-width=".7"/>
+      <path id="iconYokeFront" d="M40 16V25" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+      <circle id="iconBearing" cx="40" cy="25" r="1.7" fill="var(--bg)"/>
+    </svg>
   </button>
   <div class="nav-links" id="navLinks">
     <a href="#home" data-page="home" class="active" aria-current="page">Start</a>
@@ -236,7 +243,7 @@
   <p>Danke! Ihre Nachricht wurde gesendet.</p>
 </div>
 
-<script src="moving-head-3d.js?v=4"></script>
+<script src="moving-head-3d.js?v=6"></script>
 <script src="stage-fx.js?v=2"></script>
 <script src="website-audio/demo-data.js?v=1"></script>
 <script src="show-audio.js?v=2"></script>
@@ -247,7 +254,7 @@
   const navToggle = document.getElementById('navToggle');
 
   const themeToggle = document.getElementById('themeToggle');
-  const ultraLightSource = document.querySelector('.ultra-light-source');
+  const iconSvg = document.getElementById('themeFixtureIcon');
 
   const contactForm = document.getElementById('contactForm');
   const formStatus = document.getElementById('formStatus');
@@ -475,7 +482,8 @@
     rigParts.trussSuspension.setAttribute('d','');
     rigMounts.forEach((g,i)=>g.setAttribute('transform',`translate(${mhPositions[i]} 108)`));
     rigBlinders.forEach((g,i)=>g.setAttribute('transform',`translate(${(blinderSlots[i]+.5)*rigWidth/10} 108) scale(.82)`));
-    rigParts.hoists.innerHTML=[.13,.5,.87].map(f=>{let x=rigWidth*f;return `<g transform="translate(${x} 0)"><path d="M0 0V10" stroke="#82878c" stroke-width="2"/><rect x="-14" y="7" width="28" height="21" rx="3" fill="#292d32" stroke="#555b62"/><rect x="-9" y="10" width="18" height="12" rx="2" fill="#353940"/><circle cx="9" cy="17" r="3" fill="#a18c57"/><path d="M-3 28V${34+offset}M3 28V${34+offset}" stroke="#777c80" stroke-width="1.5" stroke-dasharray="2 2"/><path d="M0 ${31+offset}v7q0 5 5 4" fill="none" stroke="#92979b" stroke-width="2"/></g>`}).join('');
+    // Hoists are rendered by the shared 3D depth renderer, not SVG.
+    rigParts.hoists.replaceChildren();
     rigReadout.textContent=Math.round(100*(1-rigOffset))+' %';
   }
   function renderLasers(dt){
@@ -531,6 +539,7 @@
     stageFx.render(dt,w,h,rigWidth,rigHeight,units,reducedMotion.matches);
     for(const unit of units)fixtureRenderer.fx(unit.x,unit.y,unit.s,unit.flame);
     for(const f of [.06,.94])fixtureRenderer.laser(rigWidth*f,deckY+1,.88);
+    for(const f of [.13,.5,.87])fixtureRenderer.hoist(rigWidth*f,15,36+(mountY-108));
     fixtureRenderer.end();
   }
   if('ResizeObserver' in window)new ResizeObserver(layoutStage).observe(rigStage);
@@ -620,21 +629,52 @@
     pointerTarget.y = event.clientY;
   });
 
-  let ultraRenderer=null;
+  // The navigation icon is a flat SVG pictogram, never a separate 3D fixture.
+  // Its yoke is projected after pan; the head and lens additionally follow tilt.
+  const iconParts = Object.fromEntries(['iconYokeBack','iconYokeFront','iconHead','iconLens','iconBearing'].map(id=>[id,document.getElementById(id)]));
+  const iconPan=(p,a)=>[p[0]*Math.cos(a)+p[2]*Math.sin(a),p[1],-p[0]*Math.sin(a)+p[2]*Math.cos(a)];
+  const iconTilt=(p,b)=>[p[0],p[1]*Math.cos(b)-p[2]*Math.sin(b),p[1]*Math.sin(b)+p[2]*Math.cos(b)];
+  const iconProject=p=>[28+p[0],25+(p[1]-.14*p[2])/Math.hypot(1,.14)];
+  const pathFrom=(points,closed=false)=>points.map((p,i)=>(i?'L':'M')+p[0].toFixed(3)+' '+p[1].toFixed(3)).join(' ')+(closed?'Z':'');
+  let iconA=0,iconB=0;
+  function drawThemeIcon(a,b){
+    const yoke=p=>iconProject(iconPan(p,a));
+    const head=p=>iconProject(iconPan(iconTilt(p,b),a));
+    // The projected bearing points are on the same axis as the rotating head.
+    const sides=[-1,1].sort((i,j)=>iconPan([i*12,0,0],a)[2]-iconPan([j*12,0,0],a)[2]);
+    const arm=i=>[[i*12,-9,0],[i*12,0,0]].map(yoke);
+    iconParts.iconYokeBack.setAttribute('d',pathFrom([...arm(sides[0]).reverse(),...arm(sides[1])]));
+    iconParts.iconYokeFront.setAttribute('d',pathFrom(arm(sides[1])));
+    const bearing=arm(sides[1])[1];iconParts.iconBearing.setAttribute('cx',bearing[0]);iconParts.iconBearing.setAttribute('cy',bearing[1]);
+    // Silhouette of the simple flat pictogram; projected corner hull keeps it legible at all angles.
+    const points=[];for(const y of [-7,11])for(let i=0;i<24;i++){const t=i*Math.PI/12;points.push(head([8.4*Math.cos(t),y,6.8*Math.sin(t)]));}
+    points.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);
+    const cross=(o,p,q)=>(p[0]-o[0])*(q[1]-o[1])-(p[1]-o[1])*(q[0]-o[0]);
+    const half=arr=>{const out=[];for(const p of arr){while(out.length>1&&cross(out.at(-2),out.at(-1),p)<=0)out.pop();out.push(p);}return out.slice(0,-1);};
+    iconParts.iconHead.setAttribute('d',pathFrom([...half(points),...half([...points].reverse())],true));
+    const lens=Array.from({length:32},(_,i)=>{const t=i*Math.PI/16;return head([7.5*Math.cos(t),11.2,6.1*Math.sin(t)]);});
+    iconParts.iconLens.setAttribute('d',pathFrom(lens,true));
+    const axis=iconPan(iconTilt([0,1,0],b),a);
+    iconParts.iconLens.style.opacity=axis[2]>=-.14*axis[1]?'1':'.22';
+    return head([0,11.2,0]);
+  }
   function animateLight(){
-    if(document.body.dataset.theme!=='ultra'||document.hidden||reducedMotion.matches||lightshowOverlay.classList.contains('is-visible')){setTimeout(animateLight,250);return;}
-    pointerPosition.x+=(pointerTarget.x-pointerPosition.x)*.16;pointerPosition.y+=(pointerTarget.y-pointerPosition.y)*.16;
-    const r=themeToggle.getBoundingClientRect(),w=84,h=112,k=.72,d=Math.min(devicePixelRatio||1,2),left=r.left+r.width/2-w/2,top=r.top+4;
-    ultraLightSource.style.left=left+'px';ultraLightSource.style.top=top+'px';ultraLightSource.style.width=w+'px';ultraLightSource.style.height=h+'px';
-    if(ultraLightSource.width!==Math.round(w*d)||ultraLightSource.height!==Math.round(h*d)){ultraLightSource.width=Math.round(w*d);ultraLightSource.height=Math.round(h*d);}
-    if(!ultraRenderer)ultraRenderer=KockMovingHead.createRenderer(ultraLightSource);
-    const dx=pointerPosition.x-(left+w/2),dy=pointerPosition.y-(top+23+44*k/Math.hypot(1,.14));
-    const a=dx<0?-Math.PI/2:Math.PI/2,b=Math.atan2(Math.abs(dx),dy*Math.hypot(1,.14));
-    ultraRenderer.begin(w,h);ultraRenderer.moving(w/2,23,k,a,b,1,[255,246,220]);ultraRenderer.end();
-    const o=KockMovingHead.optical(a,b),q=o.project(o.lens),sx=left+w/2+q[0]*k,sy=top+23+q[1]*k;
-    const angle=Math.atan2(pointerPosition.y-sy,pointerPosition.x-sx)*180/Math.PI-90;
-    for(const [key,val] of Object.entries({'mouse-x':pointerPosition.x+'px','mouse-y':pointerPosition.y+'px','beam-x':sx+'px','beam-y':sy+'px','beam-angle':angle+'deg','beam-length':Math.hypot(pointerPosition.x-sx,pointerPosition.y-sy)+'px'}))document.body.style.setProperty('--'+key,val);
-    requestAnimationFrame(animateLight);
+    const active=document.body.dataset.theme==='ultra'&&!document.hidden&&!lightshowOverlay.classList.contains('is-visible');
+    if(!active){if(iconA||iconB){iconA=iconB=0;drawThemeIcon(0,0);}setTimeout(animateLight,180);return;}
+    const snap=reducedMotion.matches?1:.16;
+    pointerPosition.x+=(pointerTarget.x-pointerPosition.x)*snap;pointerPosition.y+=(pointerTarget.y-pointerPosition.y)*snap;
+    const matrix=iconSvg.getScreenCTM();if(!matrix){requestAnimationFrame(animateLight);return;}
+    const screen=p=>new DOMPoint(p[0],p[1]).matrixTransform(matrix);
+    const pivot=screen([28,25]),center=screen([28,24]);
+    const dx=pointerPosition.x-pivot.x,dy=pointerPosition.y-pivot.y;
+    // Pointer lives on a virtual plane in front of the fixture. Both axes vary continuously.
+    const z=Math.max(36,Math.min(innerWidth,innerHeight)*.16),vy=dy*Math.hypot(1,.14)+.14*z;
+    const goalA=Math.atan2(dx,z),goalB=Math.atan2(Math.hypot(dx,z),vy);
+    iconA+=(goalA-iconA)*snap;iconB+=(goalB-iconB)*snap;
+    const source=screen(drawThemeIcon(iconA,iconB));
+    const angle=Math.atan2(pointerPosition.y-source.y,pointerPosition.x-source.x)*180/Math.PI-90;
+    for(const [key,val] of Object.entries({'mouse-x':pointerPosition.x+'px','mouse-y':pointerPosition.y+'px','icon-x':center.x+'px','icon-y':center.y+'px','beam-x':source.x+'px','beam-y':source.y+'px','beam-angle':angle+'deg','beam-length':Math.hypot(pointerPosition.x-source.x,pointerPosition.y-source.y)+'px'}))document.body.style.setProperty('--'+key,val);
+    if(reducedMotion.matches)setTimeout(animateLight,100);else requestAnimationFrame(animateLight);
   }
 
   animateLight();
