@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="Veranstaltungstechnik aus Aachen: Lichttechnik, Lichtdesign, Rigging und technische Planung für Ihre Veranstaltung.">
 <title>kocksolutions — ihr Event mit Happy End</title>
-<link rel="stylesheet" href="style.css?v=20261201-fx1">
+<link rel="stylesheet" href="style.css?v=20261201-show2">
 <link rel="stylesheet" href="service-animations.css?v=20261201-flash5">
 <link rel="icon" href="website-images/branding/favicon.ico?v=2" sizes="any">
 <link rel="apple-touch-icon" href="website-images/branding/favicon.png?v=2">
@@ -14,32 +14,17 @@
 
 <div class="ultra-dark-overlay" aria-hidden="true"></div>
 <div class="ultra-light-beam" aria-hidden="true"></div>
-<svg class="ultra-light-source" viewBox="0 0 1000 433.95652" aria-hidden="true">
-  <g class="ultra-head-inverted">
-    <g class="ultra-head-live">
-      <use href="website-images/moving-head-light.svg#moving-head-shell"></use>
-    </g>
-    <use class="ultra-head-fixed" href="website-images/moving-head-light.svg#moving-head-core"></use>
-    <g class="ultra-head-live">
-      <use href="website-images/moving-head-light.svg#moving-head-rays"></use>
-    </g>
-    <use class="ultra-head-fixed" href="website-images/moving-head-light.svg#moving-head-base"></use>
-    <g class="ultra-head-live">
-      <use href="website-images/moving-head-light.svg#moving-head-ray-shading"></use>
-      <circle class="ultra-head-origin" cx="649.8" cy="196.5" r="1"></circle>
-    </g>
-  </g>
-</svg>
+<canvas class="ultra-light-source" id="ultraFixture" aria-hidden="true"></canvas>
 <div class="lightshow-overlay" id="lightshowOverlay" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Lichtshow mit Blindern und Moving Heads" inert>
 <div class="blinder-stage-new"><svg class="blinder-rig-new" viewBox="0 0 1280 520" role="img" aria-label="Bühne mit vier Halogenblindern und sechs kopfüber montierten Moving Heads an einer durchgehenden Traverse" preserveAspectRatio="xMidYMin meet"><defs><linearGradient id="metal" x2="0" y2="1"><stop stop-color="#73777a"/><stop offset=".15" stop-color="#303336"/><stop offset=".5" stop-color="#111315"/><stop offset="1" stop-color="#343638"/></linearGradient><radialGradient id="reflect"><stop stop-color="#171719"/><stop offset=".24" stop-color="#a19b91"/><stop offset=".47" stop-color="#4c4945"/><stop offset=".78" stop-color="#96938c"/><stop offset="1" stop-color="#28292a"/></radialGradient><radialGradient id="glass"><stop stop-color="#fffdf1"/><stop offset=".36" stop-color="#fff5dd"/><stop offset=".8" stop-color="#ffe5b1"/><stop offset="1" stop-color="#e8bb78"/></radialGradient><radialGradient id="bloom"><stop stop-color="#fff4d2" stop-opacity="1"/><stop offset=".2" stop-color="#ffe7bd" stop-opacity=".65"/><stop offset="1" stop-color="#ffb04a" stop-opacity="0"/></radialGradient><linearGradient id="haze" x2="0" y2="1"><stop stop-color="#ffcf90" stop-opacity=".19"/><stop offset="1" stop-color="#ffcf90" stop-opacity="0"/></linearGradient><filter id="mh-soft" x="-80%" y="-15%" width="260%" height="130%"><feGaussianBlur stdDeviation="5"/></filter>
-<linearGradient id="mh-ray-0" x1="0" x2="0" y1="0" y2="400" gradientUnits="userSpaceOnUse"><stop stop-color="#85b9ff" stop-opacity=".85"/><stop offset=".15" stop-color="#85b9ff" stop-opacity=".52"/><stop offset=".65" stop-color="#85b9ff" stop-opacity=".20"/><stop offset="1" stop-color="#85b9ff" stop-opacity="0"/></linearGradient><radialGradient id="mh-glow-0"><stop stop-color="#85b9ff" stop-opacity=".53"/><stop offset=".25" stop-color="#85b9ff" stop-opacity=".16"/><stop offset="1" stop-color="#85b9ff" stop-opacity="0"/></radialGradient><linearGradient id="mh-ray-1" x1="0" x2="0" y1="0" y2="400" gradientUnits="userSpaceOnUse"><stop stop-color="#a5d9ff" stop-opacity=".85"/><stop offset=".15" stop-color="#a5d9ff" stop-opacity=".52"/><stop offset=".65" stop-color="#a5d9ff" stop-opacity=".20"/><stop offset="1" stop-color="#a5d9ff" stop-opacity="0"/></linearGradient><radialGradient id="mh-glow-1"><stop stop-color="#a5d9ff" stop-opacity=".53"/><stop offset=".25" stop-color="#a5d9ff" stop-opacity=".16"/><stop offset="1" stop-color="#a5d9ff" stop-opacity="0"/></radialGradient><linearGradient id="mh-ray-2" x1="0" x2="0" y1="0" y2="400" gradientUnits="userSpaceOnUse"><stop stop-color="#ffe2ab" stop-opacity=".85"/><stop offset=".15" stop-color="#ffe2ab" stop-opacity=".52"/><stop offset=".65" stop-color="#ffe2ab" stop-opacity=".20"/><stop offset="1" stop-color="#ffe2ab" stop-opacity="0"/></linearGradient><radialGradient id="mh-glow-2"><stop stop-color="#ffe2ab" stop-opacity=".53"/><stop offset=".25" stop-color="#ffe2ab" stop-opacity=".16"/><stop offset="1" stop-color="#ffe2ab" stop-opacity="0"/></radialGradient><linearGradient id="mh-ray-3" x1="0" x2="0" y1="0" y2="400" gradientUnits="userSpaceOnUse"><stop stop-color="#ffe2ab" stop-opacity=".85"/><stop offset=".15" stop-color="#ffe2ab" stop-opacity=".52"/><stop offset=".65" stop-color="#ffe2ab" stop-opacity=".20"/><stop offset="1" stop-color="#ffe2ab" stop-opacity="0"/></linearGradient><radialGradient id="mh-glow-3"><stop stop-color="#ffe2ab" stop-opacity=".53"/><stop offset=".25" stop-color="#ffe2ab" stop-opacity=".16"/><stop offset="1" stop-color="#ffe2ab" stop-opacity="0"/></radialGradient><linearGradient id="mh-ray-4" x1="0" x2="0" y1="0" y2="400" gradientUnits="userSpaceOnUse"><stop stop-color="#a5d9ff" stop-opacity=".85"/><stop offset=".15" stop-color="#a5d9ff" stop-opacity=".52"/><stop offset=".65" stop-color="#a5d9ff" stop-opacity=".20"/><stop offset="1" stop-color="#a5d9ff" stop-opacity="0"/></linearGradient><radialGradient id="mh-glow-4"><stop stop-color="#a5d9ff" stop-opacity=".53"/><stop offset=".25" stop-color="#a5d9ff" stop-opacity=".16"/><stop offset="1" stop-color="#a5d9ff" stop-opacity="0"/></radialGradient><linearGradient id="mh-ray-5" x1="0" x2="0" y1="0" y2="400" gradientUnits="userSpaceOnUse"><stop stop-color="#85b9ff" stop-opacity=".85"/><stop offset=".15" stop-color="#85b9ff" stop-opacity=".52"/><stop offset=".65" stop-color="#85b9ff" stop-opacity=".20"/><stop offset="1" stop-color="#85b9ff" stop-opacity="0"/></linearGradient><radialGradient id="mh-glow-5"><stop stop-color="#85b9ff" stop-opacity=".53"/><stop offset=".25" stop-color="#85b9ff" stop-opacity=".16"/><stop offset="1" stop-color="#85b9ff" stop-opacity="0"/></radialGradient><linearGradient id="rigTube" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#373b40"/><stop offset=".25" stop-color="#62686d"/><stop offset=".46" stop-color="#3d4146"/><stop offset="1" stop-color="#181b1e"/></linearGradient><linearGradient id="stageCurtain" x2="0" y2="1"><stop stop-color="#121419"/><stop offset=".45" stop-color="#090b0f"/><stop offset="1" stop-color="#040506"/></linearGradient><linearGradient id="deckShade" x2="0" y2="1"><stop stop-color="#101217"/><stop offset="1" stop-color="#040506"/></linearGradient><radialGradient id="poolBlue"><stop stop-color="#a9caff" stop-opacity=".18"/><stop offset="1" stop-color="#6c9cdc" stop-opacity="0"/></radialGradient><radialGradient id="poolWarm"><stop stop-color="#ffe2ab" stop-opacity=".16"/><stop offset="1" stop-color="#ffd39b" stop-opacity="0"/></radialGradient><filter id="mh-core-soft" x="-30%" y="-15%" width="160%" height="130%"><feGaussianBlur stdDeviation="1.7"/></filter></defs><g id="rigBackdrop"><rect id="rigCurtain" x="0" y="0" width="1280" height="520" fill="url(#stageCurtain)"/><path id="curtainSeams" fill="none" stroke="#16191e" stroke-width=".7" opacity=".45"/><rect id="rigDeck" x="0" y="446" width="1280" height="74" fill="url(#deckShade)"/><path id="deckEdge" fill="none" stroke="#2a2d32" stroke-width="1" opacity=".6"/></g><g id="rigPools" class="mh-emitting"><ellipse data-mh-pool="0" cx="0" cy="446" rx="36" ry="6" fill="url(#poolBlue)"/><ellipse data-mh-pool="1" cx="0" cy="446" rx="36" ry="6" fill="url(#poolBlue)"/><ellipse data-mh-pool="2" cx="0" cy="446" rx="36" ry="6" fill="url(#poolWarm)"/><ellipse data-mh-pool="3" cx="0" cy="446" rx="36" ry="6" fill="url(#poolWarm)"/><ellipse data-mh-pool="4" cx="0" cy="446" rx="36" ry="6" fill="url(#poolBlue)"/><ellipse data-mh-pool="5" cx="0" cy="446" rx="36" ry="6" fill="url(#poolBlue)"/></g><g class="mh-rays"><g class="mh-beam-pivot" data-mh-index="0" transform=""><g class="mh-emitting"><path d="M-19 -50 L-59 -470 H59 L19 -50 Z" fill="url(#mh-ray-0)" filter="url(#mh-soft)" opacity=".28"/><path d="M-15 -50 L-34 -470 H34 L15 -50 Z" fill="url(#mh-ray-0)" opacity=".45" filter="url(#mh-core-soft)"/></g></g><g class="mh-beam-pivot" data-mh-index="1" transform=""><g class="mh-emitting"><path d="M-19 -50 L-59 -470 H59 L19 -50 Z" fill="url(#mh-ray-1)" filter="url(#mh-soft)" opacity=".28"/><path d="M-15 -50 L-34 -470 H34 L15 -50 Z" fill="url(#mh-ray-1)" opacity=".45" filter="url(#mh-core-soft)"/></g></g><g class="mh-beam-pivot" data-mh-index="2" transform=""><g class="mh-emitting"><path d="M-19 -50 L-59 -470 H59 L19 -50 Z" fill="url(#mh-ray-2)" filter="url(#mh-soft)" opacity=".28"/><path d="M-15 -50 L-34 -470 H34 L15 -50 Z" fill="url(#mh-ray-2)" opacity=".45" filter="url(#mh-core-soft)"/></g></g><g class="mh-beam-pivot" data-mh-index="3" transform=""><g class="mh-emitting"><path d="M-19 -50 L-59 -470 H59 L19 -50 Z" fill="url(#mh-ray-3)" filter="url(#mh-soft)" opacity=".28"/><path d="M-15 -50 L-34 -470 H34 L15 -50 Z" fill="url(#mh-ray-3)" opacity=".45" filter="url(#mh-core-soft)"/></g></g><g class="mh-beam-pivot" data-mh-index="4" transform=""><g class="mh-emitting"><path d="M-19 -50 L-59 -470 H59 L19 -50 Z" fill="url(#mh-ray-4)" filter="url(#mh-soft)" opacity=".28"/><path d="M-15 -50 L-34 -470 H34 L15 -50 Z" fill="url(#mh-ray-4)" opacity=".45" filter="url(#mh-core-soft)"/></g></g><g class="mh-beam-pivot" data-mh-index="5" transform=""><g class="mh-emitting"><path d="M-19 -50 L-59 -470 H59 L19 -50 Z" fill="url(#mh-ray-5)" filter="url(#mh-soft)" opacity=".28"/><path d="M-15 -50 L-34 -470 H34 L15 -50 Z" fill="url(#mh-ray-5)" opacity=".45" filter="url(#mh-core-soft)"/></g></g></g><g id="fullTruss"><path id="trussBackBraces" fill="none" stroke="#292d31" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path id="trussFrontBraces" fill="none" stroke="#454a50" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path id="trussDepth" fill="none" stroke="#383d42" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><rect id="trussBackTop" x="0" y="34" width="1280" height="5" fill="url(#rigTube)"/><rect id="trussBackBottom" x="0" y="65" width="1280" height="5" fill="url(#rigTube)"/><rect id="trussTop" x="0" y="43" width="1280" height="6" fill="url(#rigTube)"/><rect id="trussBottom" x="0" y="78" width="1280" height="6" fill="url(#rigTube)"/><path id="trussJoins" fill="none" stroke="#15171a" stroke-width="1.5"/><path id="trussSuspension" fill="none" stroke="#51565d" stroke-width="1.5"/></g><g id="rigBlinders"><g data-blinder-index="0"><circle cx="-40.5" cy="17" r="58" fill="url(#bloom)" class="lamp-bloom"/><circle cx="-13.5" cy="17" r="58" fill="url(#bloom)" class="lamp-bloom"/><circle cx="13.5" cy="17" r="58" fill="url(#bloom)" class="lamp-bloom"/><circle cx="40.5" cy="17" r="58" fill="url(#bloom)" class="lamp-bloom"/></g><g data-blinder-index="1"><circle cx="-40.5" cy="17" r="58" fill="url(#bloom)" class="lamp-bloom"/><circle cx="-13.5" cy="17" r="58" fill="url(#bloom)" class="lamp-bloom"/><circle cx="13.5" cy="17" r="58" fill="url(#bloom)" class="lamp-bloom"/><circle cx="40.5" cy="17" r="58" fill="url(#bloom)" class="lamp-bloom"/></g><g data-blinder-index="2"><circle cx="-40.5" cy="17" r="58" fill="url(#bloom)" class="lamp-bloom"/><circle cx="-13.5" cy="17" r="58" fill="url(#bloom)" class="lamp-bloom"/><circle cx="13.5" cy="17" r="58" fill="url(#bloom)" class="lamp-bloom"/><circle cx="40.5" cy="17" r="58" fill="url(#bloom)" class="lamp-bloom"/></g><g data-blinder-index="3"><circle cx="-40.5" cy="17" r="58" fill="url(#bloom)" class="lamp-bloom"/><circle cx="-13.5" cy="17" r="58" fill="url(#bloom)" class="lamp-bloom"/><circle cx="13.5" cy="17" r="58" fill="url(#bloom)" class="lamp-bloom"/><circle cx="40.5" cy="17" r="58" fill="url(#bloom)" class="lamp-bloom"/></g></g><g id="rigHeads"><g data-mh-mount="0" transform="translate(64 110)"><rect x="-11" y="-33" width="22" height="5" rx="2" fill="#373b40" stroke="#686c70" stroke-width=".6"/><path d="M-7 -29v5m14 -5v5" stroke="#737980" stroke-width="2"/><rect x="-23" y="-27" width="46" height="5" rx="1" fill="#30353a" stroke="#50565b" stroke-width=".6"/></g><g data-mh-mount="1" transform="translate(264 110)"><rect x="-11" y="-33" width="22" height="5" rx="2" fill="#373b40" stroke="#686c70" stroke-width=".6"/><path d="M-7 -29v5m14 -5v5" stroke="#737980" stroke-width="2"/><rect x="-23" y="-27" width="46" height="5" rx="1" fill="#30353a" stroke="#50565b" stroke-width=".6"/></g><g data-mh-mount="2" transform="translate(464 110)"><rect x="-11" y="-33" width="22" height="5" rx="2" fill="#373b40" stroke="#686c70" stroke-width=".6"/><path d="M-7 -29v5m14 -5v5" stroke="#737980" stroke-width="2"/><rect x="-23" y="-27" width="46" height="5" rx="1" fill="#30353a" stroke="#50565b" stroke-width=".6"/></g><g data-mh-mount="3" transform="translate(664 110)"><rect x="-11" y="-33" width="22" height="5" rx="2" fill="#373b40" stroke="#686c70" stroke-width=".6"/><path d="M-7 -29v5m14 -5v5" stroke="#737980" stroke-width="2"/><rect x="-23" y="-27" width="46" height="5" rx="1" fill="#30353a" stroke="#50565b" stroke-width=".6"/></g><g data-mh-mount="4" transform="translate(864 110)"><rect x="-11" y="-33" width="22" height="5" rx="2" fill="#373b40" stroke="#686c70" stroke-width=".6"/><path d="M-7 -29v5m14 -5v5" stroke="#737980" stroke-width="2"/><rect x="-23" y="-27" width="46" height="5" rx="1" fill="#30353a" stroke="#50565b" stroke-width=".6"/></g><g data-mh-mount="5" transform="translate(1064 110)"><rect x="-11" y="-33" width="22" height="5" rx="2" fill="#373b40" stroke="#686c70" stroke-width=".6"/><path d="M-7 -29v5m14 -5v5" stroke="#737980" stroke-width="2"/><rect x="-23" y="-27" width="46" height="5" rx="1" fill="#30353a" stroke="#50565b" stroke-width=".6"/></g></g></svg><canvas class="fx-particles" aria-hidden="true"></canvas><canvas class="mh-geometry" aria-hidden="true"></canvas></div>
-<div class="blinder-console"><div class="blinder-heading"><div><small>KOCKSOLUTIONS / LICHTSHOW</small><h2>Lighting &amp; Stage FX</h2></div><button type="button" id="lightshowClose">Schließen ×</button></div><small>Hinweis: kräftiger, heller Lichtimpuls.</small><div class="mh-controls"><button id="movingHeadsToggle" type="button" aria-pressed="true">MOVING HEADS <span>AN</span></button><button type="button" id="blinderFlash">FLASH</button><button type="button" id="sparkToggle" aria-pressed="false">SPARKS <span>AUS</span></button><button type="button" id="flameToggle" aria-pressed="false">FLAMEJETS <span>AUS</span></button></div><p id="lightshowEffectStatus" role="status">Bereit</p></div></div>
+<linearGradient id="mh-ray-0" x1="0" x2="0" y1="0" y2="400" gradientUnits="userSpaceOnUse"><stop stop-color="#85b9ff" stop-opacity=".85"/><stop offset=".15" stop-color="#85b9ff" stop-opacity=".52"/><stop offset=".65" stop-color="#85b9ff" stop-opacity=".20"/><stop offset="1" stop-color="#85b9ff" stop-opacity="0"/></linearGradient><radialGradient id="mh-glow-0"><stop stop-color="#85b9ff" stop-opacity=".53"/><stop offset=".25" stop-color="#85b9ff" stop-opacity=".16"/><stop offset="1" stop-color="#85b9ff" stop-opacity="0"/></radialGradient><linearGradient id="mh-ray-1" x1="0" x2="0" y1="0" y2="400" gradientUnits="userSpaceOnUse"><stop stop-color="#a5d9ff" stop-opacity=".85"/><stop offset=".15" stop-color="#a5d9ff" stop-opacity=".52"/><stop offset=".65" stop-color="#a5d9ff" stop-opacity=".20"/><stop offset="1" stop-color="#a5d9ff" stop-opacity="0"/></linearGradient><radialGradient id="mh-glow-1"><stop stop-color="#a5d9ff" stop-opacity=".53"/><stop offset=".25" stop-color="#a5d9ff" stop-opacity=".16"/><stop offset="1" stop-color="#a5d9ff" stop-opacity="0"/></radialGradient><linearGradient id="mh-ray-2" x1="0" x2="0" y1="0" y2="400" gradientUnits="userSpaceOnUse"><stop stop-color="#ffe2ab" stop-opacity=".85"/><stop offset=".15" stop-color="#ffe2ab" stop-opacity=".52"/><stop offset=".65" stop-color="#ffe2ab" stop-opacity=".20"/><stop offset="1" stop-color="#ffe2ab" stop-opacity="0"/></linearGradient><radialGradient id="mh-glow-2"><stop stop-color="#ffe2ab" stop-opacity=".53"/><stop offset=".25" stop-color="#ffe2ab" stop-opacity=".16"/><stop offset="1" stop-color="#ffe2ab" stop-opacity="0"/></radialGradient><linearGradient id="mh-ray-3" x1="0" x2="0" y1="0" y2="400" gradientUnits="userSpaceOnUse"><stop stop-color="#ffe2ab" stop-opacity=".85"/><stop offset=".15" stop-color="#ffe2ab" stop-opacity=".52"/><stop offset=".65" stop-color="#ffe2ab" stop-opacity=".20"/><stop offset="1" stop-color="#ffe2ab" stop-opacity="0"/></linearGradient><radialGradient id="mh-glow-3"><stop stop-color="#ffe2ab" stop-opacity=".53"/><stop offset=".25" stop-color="#ffe2ab" stop-opacity=".16"/><stop offset="1" stop-color="#ffe2ab" stop-opacity="0"/></radialGradient><linearGradient id="mh-ray-4" x1="0" x2="0" y1="0" y2="400" gradientUnits="userSpaceOnUse"><stop stop-color="#a5d9ff" stop-opacity=".85"/><stop offset=".15" stop-color="#a5d9ff" stop-opacity=".52"/><stop offset=".65" stop-color="#a5d9ff" stop-opacity=".20"/><stop offset="1" stop-color="#a5d9ff" stop-opacity="0"/></linearGradient><radialGradient id="mh-glow-4"><stop stop-color="#a5d9ff" stop-opacity=".53"/><stop offset=".25" stop-color="#a5d9ff" stop-opacity=".16"/><stop offset="1" stop-color="#a5d9ff" stop-opacity="0"/></radialGradient><linearGradient id="mh-ray-5" x1="0" x2="0" y1="0" y2="400" gradientUnits="userSpaceOnUse"><stop stop-color="#85b9ff" stop-opacity=".85"/><stop offset=".15" stop-color="#85b9ff" stop-opacity=".52"/><stop offset=".65" stop-color="#85b9ff" stop-opacity=".20"/><stop offset="1" stop-color="#85b9ff" stop-opacity="0"/></linearGradient><radialGradient id="mh-glow-5"><stop stop-color="#85b9ff" stop-opacity=".53"/><stop offset=".25" stop-color="#85b9ff" stop-opacity=".16"/><stop offset="1" stop-color="#85b9ff" stop-opacity="0"/></radialGradient><linearGradient id="rigTube" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#373b40"/><stop offset=".25" stop-color="#62686d"/><stop offset=".46" stop-color="#3d4146"/><stop offset="1" stop-color="#181b1e"/></linearGradient><linearGradient id="stageCurtain" x2="0" y2="1"><stop stop-color="#121419"/><stop offset=".45" stop-color="#090b0f"/><stop offset="1" stop-color="#040506"/></linearGradient><linearGradient id="deckShade" x2="0" y2="1"><stop stop-color="#101217"/><stop offset="1" stop-color="#040506"/></linearGradient><radialGradient id="poolBlue"><stop stop-color="#a9caff" stop-opacity=".18"/><stop offset="1" stop-color="#6c9cdc" stop-opacity="0"/></radialGradient><radialGradient id="poolWarm"><stop stop-color="#ffe2ab" stop-opacity=".16"/><stop offset="1" stop-color="#ffd39b" stop-opacity="0"/></radialGradient><filter id="mh-core-soft" x="-30%" y="-15%" width="160%" height="130%"><feGaussianBlur stdDeviation="1.7"/></filter></defs><g id="rigBackdrop"><rect id="rigCurtain" x="0" y="0" width="1280" height="520" fill="url(#stageCurtain)"/><path id="curtainSeams" fill="none" stroke="#16191e" stroke-width=".7" opacity=".45"/><rect id="rigDeck" x="0" y="446" width="1280" height="74" fill="url(#deckShade)"/><g id="stageDetails"></g><path id="deckEdge" fill="none" stroke="#2a2d32" stroke-width="1" opacity=".6"/></g><g id="rigPools" class="mh-emitting"><ellipse data-mh-pool="0" cx="0" cy="446" rx="36" ry="6" fill="url(#poolBlue)"/><ellipse data-mh-pool="1" cx="0" cy="446" rx="36" ry="6" fill="url(#poolBlue)"/><ellipse data-mh-pool="2" cx="0" cy="446" rx="36" ry="6" fill="url(#poolWarm)"/><ellipse data-mh-pool="3" cx="0" cy="446" rx="36" ry="6" fill="url(#poolWarm)"/><ellipse data-mh-pool="4" cx="0" cy="446" rx="36" ry="6" fill="url(#poolBlue)"/><ellipse data-mh-pool="5" cx="0" cy="446" rx="36" ry="6" fill="url(#poolBlue)"/></g><g class="mh-rays"><g class="mh-beam-pivot" data-mh-index="0" transform=""><g class="mh-emitting"><path d="M-19 -50 L-59 -470 H59 L19 -50 Z" fill="url(#mh-ray-0)" filter="url(#mh-soft)" opacity=".28"/><path d="M-15 -50 L-34 -470 H34 L15 -50 Z" fill="url(#mh-ray-0)" opacity=".45" filter="url(#mh-core-soft)"/></g></g><g class="mh-beam-pivot" data-mh-index="1" transform=""><g class="mh-emitting"><path d="M-19 -50 L-59 -470 H59 L19 -50 Z" fill="url(#mh-ray-1)" filter="url(#mh-soft)" opacity=".28"/><path d="M-15 -50 L-34 -470 H34 L15 -50 Z" fill="url(#mh-ray-1)" opacity=".45" filter="url(#mh-core-soft)"/></g></g><g class="mh-beam-pivot" data-mh-index="2" transform=""><g class="mh-emitting"><path d="M-19 -50 L-59 -470 H59 L19 -50 Z" fill="url(#mh-ray-2)" filter="url(#mh-soft)" opacity=".28"/><path d="M-15 -50 L-34 -470 H34 L15 -50 Z" fill="url(#mh-ray-2)" opacity=".45" filter="url(#mh-core-soft)"/></g></g><g class="mh-beam-pivot" data-mh-index="3" transform=""><g class="mh-emitting"><path d="M-19 -50 L-59 -470 H59 L19 -50 Z" fill="url(#mh-ray-3)" filter="url(#mh-soft)" opacity=".28"/><path d="M-15 -50 L-34 -470 H34 L15 -50 Z" fill="url(#mh-ray-3)" opacity=".45" filter="url(#mh-core-soft)"/></g></g><g class="mh-beam-pivot" data-mh-index="4" transform=""><g class="mh-emitting"><path d="M-19 -50 L-59 -470 H59 L19 -50 Z" fill="url(#mh-ray-4)" filter="url(#mh-soft)" opacity=".28"/><path d="M-15 -50 L-34 -470 H34 L15 -50 Z" fill="url(#mh-ray-4)" opacity=".45" filter="url(#mh-core-soft)"/></g></g><g class="mh-beam-pivot" data-mh-index="5" transform=""><g class="mh-emitting"><path d="M-19 -50 L-59 -470 H59 L19 -50 Z" fill="url(#mh-ray-5)" filter="url(#mh-soft)" opacity=".28"/><path d="M-15 -50 L-34 -470 H34 L15 -50 Z" fill="url(#mh-ray-5)" opacity=".45" filter="url(#mh-core-soft)"/></g></g></g><g id="laserRays" pointer-events="none"></g><g id="hoists" pointer-events="none"></g><g id="fullTruss"><path id="trussBackBraces" fill="none" stroke="#292d31" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path id="trussFrontBraces" fill="none" stroke="#454a50" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path id="trussDepth" fill="none" stroke="#383d42" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><rect id="trussBackTop" x="0" y="34" width="1280" height="5" fill="url(#rigTube)"/><rect id="trussBackBottom" x="0" y="65" width="1280" height="5" fill="url(#rigTube)"/><rect id="trussTop" x="0" y="43" width="1280" height="6" fill="url(#rigTube)"/><rect id="trussBottom" x="0" y="78" width="1280" height="6" fill="url(#rigTube)"/><path id="trussJoins" fill="none" stroke="#15171a" stroke-width="1.5"/><path id="trussSuspension" fill="none" stroke="#51565d" stroke-width="1.5"/></g><g id="rigBlinders"><g data-blinder-index="0"><circle cx="-40.5" cy="17" r="58" fill="url(#bloom)" class="lamp-bloom"/><circle cx="-13.5" cy="17" r="58" fill="url(#bloom)" class="lamp-bloom"/><circle cx="13.5" cy="17" r="58" fill="url(#bloom)" class="lamp-bloom"/><circle cx="40.5" cy="17" r="58" fill="url(#bloom)" class="lamp-bloom"/></g><g data-blinder-index="1"><circle cx="-40.5" cy="17" r="58" fill="url(#bloom)" class="lamp-bloom"/><circle cx="-13.5" cy="17" r="58" fill="url(#bloom)" class="lamp-bloom"/><circle cx="13.5" cy="17" r="58" fill="url(#bloom)" class="lamp-bloom"/><circle cx="40.5" cy="17" r="58" fill="url(#bloom)" class="lamp-bloom"/></g><g data-blinder-index="2"><circle cx="-40.5" cy="17" r="58" fill="url(#bloom)" class="lamp-bloom"/><circle cx="-13.5" cy="17" r="58" fill="url(#bloom)" class="lamp-bloom"/><circle cx="13.5" cy="17" r="58" fill="url(#bloom)" class="lamp-bloom"/><circle cx="40.5" cy="17" r="58" fill="url(#bloom)" class="lamp-bloom"/></g><g data-blinder-index="3"><circle cx="-40.5" cy="17" r="58" fill="url(#bloom)" class="lamp-bloom"/><circle cx="-13.5" cy="17" r="58" fill="url(#bloom)" class="lamp-bloom"/><circle cx="13.5" cy="17" r="58" fill="url(#bloom)" class="lamp-bloom"/><circle cx="40.5" cy="17" r="58" fill="url(#bloom)" class="lamp-bloom"/></g></g><g id="rigHeads"><g data-mh-mount="0" transform="translate(64 110)"><rect x="-11" y="-33" width="22" height="5" rx="2" fill="#373b40" stroke="#686c70" stroke-width=".6"/><path d="M-7 -29v5m14 -5v5" stroke="#737980" stroke-width="2"/><rect x="-23" y="-27" width="46" height="5" rx="1" fill="#30353a" stroke="#50565b" stroke-width=".6"/></g><g data-mh-mount="1" transform="translate(264 110)"><rect x="-11" y="-33" width="22" height="5" rx="2" fill="#373b40" stroke="#686c70" stroke-width=".6"/><path d="M-7 -29v5m14 -5v5" stroke="#737980" stroke-width="2"/><rect x="-23" y="-27" width="46" height="5" rx="1" fill="#30353a" stroke="#50565b" stroke-width=".6"/></g><g data-mh-mount="2" transform="translate(464 110)"><rect x="-11" y="-33" width="22" height="5" rx="2" fill="#373b40" stroke="#686c70" stroke-width=".6"/><path d="M-7 -29v5m14 -5v5" stroke="#737980" stroke-width="2"/><rect x="-23" y="-27" width="46" height="5" rx="1" fill="#30353a" stroke="#50565b" stroke-width=".6"/></g><g data-mh-mount="3" transform="translate(664 110)"><rect x="-11" y="-33" width="22" height="5" rx="2" fill="#373b40" stroke="#686c70" stroke-width=".6"/><path d="M-7 -29v5m14 -5v5" stroke="#737980" stroke-width="2"/><rect x="-23" y="-27" width="46" height="5" rx="1" fill="#30353a" stroke="#50565b" stroke-width=".6"/></g><g data-mh-mount="4" transform="translate(864 110)"><rect x="-11" y="-33" width="22" height="5" rx="2" fill="#373b40" stroke="#686c70" stroke-width=".6"/><path d="M-7 -29v5m14 -5v5" stroke="#737980" stroke-width="2"/><rect x="-23" y="-27" width="46" height="5" rx="1" fill="#30353a" stroke="#50565b" stroke-width=".6"/></g><g data-mh-mount="5" transform="translate(1064 110)"><rect x="-11" y="-33" width="22" height="5" rx="2" fill="#373b40" stroke="#686c70" stroke-width=".6"/><path d="M-7 -29v5m14 -5v5" stroke="#737980" stroke-width="2"/><rect x="-23" y="-27" width="46" height="5" rx="1" fill="#30353a" stroke="#50565b" stroke-width=".6"/></g></g></svg><canvas class="fx-particles" aria-hidden="true"></canvas><canvas class="mh-geometry" aria-hidden="true"></canvas></div>
+<div class="blinder-console"><div class="blinder-heading"><div><small>KOCKSOLUTIONS / LICHTSHOW</small><h2>Lighting &amp; Stage FX</h2></div><button type="button" id="lightshowClose">Schließen ×</button></div><small>Hinweis: kräftiger, heller Lichtimpuls.</small><div class="mh-controls"><button id="movingHeadsToggle" type="button" aria-pressed="true">MOVING HEADS <span>AN</span></button><button type="button" id="blinderFlash">FLASH</button><button type="button" id="sparkToggle" aria-pressed="false">SPARKS <span>AUS</span></button><button type="button" id="flameToggle" aria-pressed="false">FLAMEJETS <span>AUS</span></button></div><div class="show-extra"><button id="laserToggle" type="button" aria-pressed="false">LASER <span>AUS</span></button><button id="autoShow" type="button" aria-pressed="false">SOUND TO LIGHT <span>AUS</span></button><label class="music-choice">Musik wählen<input type="file" id="showMusic" accept="audio/*"></label><button id="demoMusic" type="button">Demo-Track</button></div><div class="rig-control"><button id="rigUp" type="button" aria-label="Traverse hoch">▲</button><label for="rigTravel">Traverse <output id="rigReadout">100 %</output></label><input id="rigTravel" type="range" min="0" max="100" value="100" aria-label="Traversenhöhe"><button id="rigDown" type="button" aria-label="Traverse runter">▼</button></div><div class="audio-info"><span id="musicName">Demo-Track · Original</span><label>Volume <input type="range" id="showVolume" min="0" max="100" value="35"></label><meter id="audioEnergy" min="0" max="1" value="0" aria-label="Audiopegel"></meter></div><p id="lightshowEffectStatus" role="status">Bereit</p></div></div>
 <a class="skip-link" href="#main">Zum Inhalt</a>
 <nav aria-label="Hauptnavigation">
   <div class="logo" id="logoTrigger" role="button" tabindex="0" aria-label="Lichtshow starten"><img decoding="async" src="website-images/branding/Kocksolutions_Wortmarke.png?v=2" alt="Kocksolutions"></div>
   <button class="nav-toggle" id="navToggle" type="button" aria-label="Menü öffnen" aria-controls="navLinks" aria-expanded="false">☰</button>
   <button class="theme-toggle" id="themeToggle" type="button" aria-label="Lightmode aktivieren" title="Light-/Darkmode wechseln">
-    <img decoding="async" src="website-images/moving-head-light.svg" alt="">
+    <svg viewBox="0 0 56 48" width="48" height="42" aria-hidden="true"><rect x="12" y="3" width="32" height="9" rx="2" fill="currentColor"/><path d="M16 12v18m24-18v18" stroke="currentColor" stroke-width="5"/><rect x="19" y="15" width="18" height="23" rx="6" fill="currentColor"/><ellipse cx="28" cy="38" rx="9" ry="4" fill="#9bc9ef"/></svg>
   </button>
   <div class="nav-links" id="navLinks">
     <a href="#home" data-page="home" class="active" aria-current="page">Start</a>
@@ -251,8 +236,10 @@
   <p>Danke! Ihre Nachricht wurde gesendet.</p>
 </div>
 
-<script src="moving-head-3d.js?v=3"></script>
-<script src="stage-fx.js?v=1"></script>
+<script src="moving-head-3d.js?v=4"></script>
+<script src="stage-fx.js?v=2"></script>
+<script src="website-audio/demo-data.js?v=1"></script>
+<script src="show-audio.js?v=2"></script>
 <script>
   const links = document.querySelectorAll('[data-page]');
   const pages = document.querySelectorAll('.page');
@@ -261,8 +248,7 @@
 
   const themeToggle = document.getElementById('themeToggle');
   const ultraLightSource = document.querySelector('.ultra-light-source');
-  const ultraHeadOrigin = ultraLightSource.querySelector('.ultra-head-origin');
-  const ultraHeadMountAngle = Math.atan2(196.5 - 90.74743, 649.8 - 386.39119) * 180 / Math.PI;
+
   const contactForm = document.getElementById('contactForm');
   const formStatus = document.getElementById('formStatus');
   const successOverlay = document.getElementById('successOverlay');
@@ -439,7 +425,17 @@
   const rigPools = Array.from(rigSvg.querySelectorAll('[data-mh-pool]'));
   const rigParts = Object.fromEntries(Array.from(rigSvg.querySelectorAll('[id]')).map(e=>[e.id,e]));
   const mhSlots = [0,2,4,5,7,9], blinderSlots=[1,3,6,8];
-  const mhScale=.82, mountY=108;
+  const mhScale=.82; let mountY=108, rigOffset=0, rigTarget=0;
+  const axes=Array.from({length:6},()=>[0,0]);
+  const rigTravel=document.getElementById("rigTravel"), rigReadout=document.getElementById("rigReadout");
+  let laserEnabled=false, laserTime=0, showBeat=0, beatCount=0, showEnergy=0;
+  const laserButton=document.getElementById("laserToggle");
+  function setLaser(v){laserEnabled=v;laserButton.setAttribute("aria-pressed",String(v));laserButton.querySelector("span").textContent=v?"AN":"AUS";}
+  laserButton.addEventListener("click",()=>setLaser(!laserEnabled));
+  function setTravel(v){rigTravel.value=v;rigTarget=(100-Number(rigTravel.value))/100;}
+  rigTravel.addEventListener("input",()=>setTravel(rigTravel.value));
+  document.getElementById("rigUp").addEventListener("click",()=>setTravel(Math.min(100,+rigTravel.value+15)));
+  document.getElementById("rigDown").addEventListener("click",()=>setTravel(Math.max(0,+rigTravel.value-15)));
   let rigWidth=1280, rigHeight=520, deckY=446, mhPositions=[];
   const stageFx=KockStageFX.create(document.querySelector('.fx-particles'),document.getElementById('sparkToggle'),document.getElementById('flameToggle'));
   function layoutStage(){
@@ -466,14 +462,43 @@
     for(const id of ['trussBackTop','trussBackBottom','trussTop','trussBottom'])set(id,{width:rigWidth});
     const position=slot=>(slot+.5)*rigWidth/10;
     mhPositions=mhSlots.map(position);
-    rigMounts.forEach((g,i)=>g.setAttribute('transform',`translate(${mhPositions[i]} ${mountY})`));
-    rigBlinders.forEach((g,i)=>g.setAttribute('transform',`translate(${position(blinderSlots[i])} 108) scale(.82)`));
+    const left=rigWidth*.035,right=rigWidth*.965,stageFront=deckY+Math.min(33,rigHeight*.065),rear=deckY-34;
+    rigParts.stageDetails.innerHTML=`<path d="M${left+28} ${rear}H${right-28}L${right} ${stageFront}H${left}Z" fill="#20232a" stroke="#343841" stroke-width="1"/><path d="M${left} ${stageFront}H${right}V${rigHeight-5}H${left}Z" fill="#0c0e12" stroke="#242830"/>${Array.from({length:11},(_,i)=>{let x=left+(right-left)*i/10;return `<path d="M${x} ${stageFront}L${left+28+(right-left-56)*i/10} ${rear}" stroke="#11151a" opacity=".8"/>`}).join('')}<path d="M${left} ${stageFront}H${right}" stroke="#4b5057" stroke-width="2"/><path d="M${rigWidth*.44} ${stageFront}h${rigWidth*.12}v9h-5v7h-5v7h-${rigWidth*.12-20}v-7h-5v-7h-5Z" fill="#30343b" stroke="#494e55"/>`;
+    applyRig(0);
     updateMovingHeads(0);
+  }
+  function applyRig(dt){
+    const delta=rigTarget-rigOffset;rigOffset+=Math.sign(delta)*Math.min(Math.abs(delta),dt*.23);
+    const travel=Math.max(0,Math.min(105,deckY-245)),offset=travel*rigOffset;
+    mountY=108+offset;
+    for(const id of ['fullTruss','rigHeads','rigBlinders'])rigParts[id].setAttribute('transform',`translate(0 ${offset})`);
+    rigParts.trussSuspension.setAttribute('d','');
+    rigMounts.forEach((g,i)=>g.setAttribute('transform',`translate(${mhPositions[i]} 108)`));
+    rigBlinders.forEach((g,i)=>g.setAttribute('transform',`translate(${(blinderSlots[i]+.5)*rigWidth/10} 108) scale(.82)`));
+    rigParts.hoists.innerHTML=[.13,.5,.87].map(f=>{let x=rigWidth*f;return `<g transform="translate(${x} 0)"><path d="M0 0V10" stroke="#82878c" stroke-width="2"/><rect x="-14" y="7" width="28" height="21" rx="3" fill="#292d32" stroke="#555b62"/><rect x="-9" y="10" width="18" height="12" rx="2" fill="#353940"/><circle cx="9" cy="17" r="3" fill="#a18c57"/><path d="M-3 28V${34+offset}M3 28V${34+offset}" stroke="#777c80" stroke-width="1.5" stroke-dasharray="2 2"/><path d="M0 ${31+offset}v7q0 5 5 4" fill="none" stroke="#92979b" stroke-width="2"/></g>`}).join('');
+    rigReadout.textContent=Math.round(100*(1-rigOffset))+' %';
+  }
+  function renderLasers(dt){
+    if(!laserEnabled){rigParts.laserRays.innerHTML='';return;}
+    if(!reducedMotion.matches)laserTime+=dt;
+    const lines=[];
+    for(let i=0;i<2;i++){
+      const x=rigWidth*(i?.94:.06),y=deckY-25,side=i?-1:1;
+      for(let j=0;j<13;j++){
+        const a=side*(.35+j*.055)+Math.sin(laserTime*.9+i)*.16;
+        const ex=x+Math.sin(a)*rigHeight*1.35,ey=y-Math.cos(a)*rigHeight*1.35;
+        const col=j%4===0?'#84cfff':'#69ffad';
+        lines.push(`<path d="M${x} ${y}L${ex} ${ey}" stroke="${col}" stroke-width="3.6" opacity=".12" filter="url(#mh-core-soft)"/><path d="M${x} ${y}L${ex} ${ey}" stroke="${col}" stroke-width=".65" opacity="${.35+showEnergy*.18}"/>`);
+      }
+      lines.push(`<circle cx="${x}" cy="${y}" r="2" fill="#dcffe9"/>`);
+    }
+    rigParts.laserRays.innerHTML=lines.join('');
   }
   function updateMovingHeads(dt){
     mhLevel += ((mhEnabled ? 1 : 0)-mhLevel)*(1-Math.exp(-dt/0.18));
     lightshowOverlay.style.setProperty('--mh-light',mhLevel.toFixed(3));
-    if(!reducedMotion.matches && mhEnabled) mhTime += dt;
+    if(!reducedMotion.matches && mhEnabled) mhTime += dt*(1+showEnergy*.7);
+    applyRig(dt);renderLasers(dt);
     const w=rigStage.clientWidth,h=rigStage.clientHeight;
     if(!w||!h)return;
     const d=Math.min(devicePixelRatio||1,2),cw=Math.round(w*d),ch=Math.round(h*d);
@@ -481,8 +506,12 @@
     fixtureRenderer.begin(rigWidth,rigHeight);
     for(let i=0;i<mhBeams.length;i++){
       const side=i<3?-1:1, phase=mhTime*.49+i*.65;
-      const a=(side*(35+18*Math.sin(phase)) + 15*Math.sin(mhTime*.21+i*.4))*Math.PI/180;
-      const b=(26+15*Math.sin(mhTime*.62+i*.72))*Math.PI/180;
+      const desiredA=mhEnabled?(side*(35+18*Math.sin(phase)) + 15*Math.sin(mhTime*.21+i*.4))*Math.PI/180:0;
+      const desiredB=mhEnabled?(26+15*Math.sin(mhTime*.62+i*.72))*Math.PI/180:0;
+      const ease=1-Math.exp(-dt/(mhEnabled?.20:.55));
+      axes[i][0]+=(desiredA-axes[i][0])*ease;axes[i][1]+=(desiredB-axes[i][1])*ease;
+      if(!mhEnabled&&Math.abs(axes[i][0])+Math.abs(axes[i][1])<.001)axes[i]=[0,0];
+      const [a,b]=axes[i];
       const x=mhPositions[i]??(i+.5)*rigWidth/6;
       const {axis,lens,project}=KockMovingHead.optical(a,b);
       const origin=project(lens), ray=project(axis), ox=x+origin[0]*mhScale,oy=mountY+origin[1]*mhScale;
@@ -501,17 +530,32 @@
     const units=stageFx.layout(rigWidth,deckY,rigHeight);
     stageFx.render(dt,w,h,rigWidth,rigHeight,units,reducedMotion.matches);
     for(const unit of units)fixtureRenderer.fx(unit.x,unit.y,unit.s,unit.flame);
+    for(const f of [.06,.94])fixtureRenderer.laser(rigWidth*f,deckY+1,.88);
     fixtureRenderer.end();
   }
   if('ResizeObserver' in window)new ResizeObserver(layoutStage).observe(rigStage);
   window.addEventListener('resize',layoutStage);
-  movingHeadsToggle.addEventListener('click',()=>{
-    mhEnabled=!mhEnabled;movingHeadsToggle.setAttribute('aria-pressed',String(mhEnabled));movingHeadsToggle.querySelector('span').textContent=mhEnabled?'AN':'AUS';
-  });
+  function setMoving(v){mhEnabled=v;movingHeadsToggle.setAttribute('aria-pressed',String(v));movingHeadsToggle.querySelector('span').textContent=v?'AN':'AUS';}
+  movingHeadsToggle.addEventListener('click',()=>setMoving(!mhEnabled));
   let flashUntil = 0, lamp = 0, frame = 0, previous = 0, lastFlash = -Infinity;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const audioShow=KockShowAudio.create();
+  const autoButton=document.getElementById('autoShow');
+  function fireFlash(now){if(now-lastFlash<2000)return;lastFlash=now;flashUntil=now+480;}
+  function resetAuto(){setLaser(false);stageFx.reset();showEnergy=0;showBeat=0;beatCount=0;}
+  autoButton.addEventListener('click',async()=>{if(audioShow.active||audioShow.starting){audioShow.stop();resetAuto();}else {try{await audioShow.start();if(!lightshowOverlay.classList.contains('is-visible')){audioShow.stop();return;}if(audioShow.active){setMoving(true);setLaser(true);beatCount=0;showBeat=performance.now();}}catch(e){audioShow.stop();document.getElementById('musicName').textContent='Audio konnte nicht gestartet werden: '+e.message;}}});
+  function autoCue(now){
+    if(!audioShow.active){if(showEnergy||beatCount||showBeat)resetAuto();return;}
+    const info=audioShow.sample(now);showEnergy=info.energy;
+    if(info.beat){beatCount++;showBeat=now;
+      if(beatCount%8===1&&!reducedMotion.matches)fireFlash(now);
+      if(beatCount%4===1){const bar=Math.floor((beatCount-1)/4)%8;stageFx.set('spark',bar===2||bar===5||bar===6);stageFx.set('flame',bar===3||bar===7);setLaser(bar!==0);}
+    }
+    if(now-showBeat>2600){stageFx.set('spark',false);stageFx.set('flame',false);}
+  }
   function updateBlinders(now){
     const dt = Math.min(0.1, (now - (previous || now))/1000); previous = now;
+    autoCue(now);
     const target = now < flashUntil ? (reducedMotion.matches ? 0.35 : 1) : 0;
     const attack = 0.085;
     const release = reducedMotion.matches ? 0.48 : 0.82;
@@ -525,7 +569,7 @@
     updateMovingHeads(dt);
     const ready = now-lastFlash >= 2000;
     flashButton.setAttribute('aria-disabled', String(!ready));
-    const status = ready ? 'Bereit' : now < flashUntil ? 'Flash aktiv' : 'Nachglühen';
+    const status = !ready ? (now < flashUntil ? 'Flash aktiv' : 'Nachglühen') : audioShow.active ? 'Sound to Light · '+beatCount+' Beats' : !mhEnabled && axes.some(a=>Math.abs(a[0])+Math.abs(a[1])>.01) ? 'Moving Heads fahren Home' : !mhEnabled ? 'Moving Heads geparkt' : 'Bereit';
     if(lightshowEffectStatus.textContent !== status) lightshowEffectStatus.textContent=status;
     frame=requestAnimationFrame(updateBlinders);
   }
@@ -535,11 +579,11 @@
     lightshowOverlay.inert=!visible;lightshowOverlay.setAttribute('aria-hidden',String(!visible));
     document.body.style.overflow=visible?'hidden':'';
     document.querySelectorAll('nav, main, footer, .skip-link').forEach(el=>el.inert=visible);
-    stageFx.reset();mhLevel=0;mhTime=0;lightshowOverlay.style.setProperty('--mh-light','0');
+    audioShow.stop();resetAuto();axes.forEach(a=>{a[0]=0;a[1]=0;});mhLevel=0;mhTime=0;lightshowOverlay.style.setProperty('--mh-light','0');
     blackout();cancelAnimationFrame(frame);lamp=0;previous=0;lightshowOverlay.style.setProperty('--lamp','0');lightshowOverlay.style.setProperty('--bloom','0');
     if(visible){layoutStage();frame=requestAnimationFrame(updateBlinders);document.getElementById('lightshowClose').focus();}else logoTrigger.focus();
   }
-  flashButton.addEventListener('click',()=>{const now=performance.now();if(now-lastFlash<2000)return;lastFlash=now;flashUntil=now+480;});
+  flashButton.addEventListener('click',()=>fireFlash(performance.now()));
   document.getElementById('lightshowClose').addEventListener('click',toggleLightshow);
   logoTrigger.addEventListener('click',toggleLightshow);
   logoTrigger.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggleLightshow();}});
@@ -576,29 +620,20 @@
     pointerTarget.y = event.clientY;
   });
 
+  let ultraRenderer=null;
   function animateLight(){
-    if (document.body.dataset.theme !== "ultra" || document.hidden || matchMedia("(prefers-reduced-motion: reduce)").matches) { setTimeout(animateLight, 250); return; }
-    pointerPosition.x += (pointerTarget.x - pointerPosition.x) * 0.16;
-    pointerPosition.y += (pointerTarget.y - pointerPosition.y) * 0.16;
-    document.body.style.setProperty('--mouse-x', `${pointerPosition.x}px`);
-    document.body.style.setProperty('--mouse-y', `${pointerPosition.y}px`);
-    const movingHeadIcon = themeToggle.querySelector('img').getBoundingClientRect();
-    ultraLightSource.style.left = `${movingHeadIcon.left}px`;
-    ultraLightSource.style.top = `${movingHeadIcon.top}px`;
-    ultraLightSource.style.width = `${movingHeadIcon.width}px`;
-    ultraLightSource.style.height = `${movingHeadIcon.height}px`;
-    const movingHeadLens = ultraHeadOrigin.getBoundingClientRect();
-    const sourceX = movingHeadLens.left + movingHeadLens.width / 2;
-    const sourceY = movingHeadLens.top + movingHeadLens.height / 2;
-    const angle = Math.atan2(pointerPosition.y - sourceY, pointerPosition.x - sourceX) * 180 / Math.PI - 90;
-    const distance = Math.hypot(pointerPosition.x - sourceX, pointerPosition.y - sourceY);
-    document.body.style.setProperty('--beam-x', `${sourceX}px`);
-    document.body.style.setProperty('--beam-y', `${sourceY}px`);
-    document.body.style.setProperty('--beam-angle', `${angle}deg`);
-    document.body.style.setProperty('--beam-length', `${distance}px`);
-    document.body.style.setProperty('--beam-end-x', `${pointerPosition.x}px`);
-    document.body.style.setProperty('--beam-end-y', `${pointerPosition.y}px`);
-    document.body.style.setProperty('--head-rotation', `${-angle - 90 - ultraHeadMountAngle}deg`);
+    if(document.body.dataset.theme!=='ultra'||document.hidden||reducedMotion.matches||lightshowOverlay.classList.contains('is-visible')){setTimeout(animateLight,250);return;}
+    pointerPosition.x+=(pointerTarget.x-pointerPosition.x)*.16;pointerPosition.y+=(pointerTarget.y-pointerPosition.y)*.16;
+    const r=themeToggle.getBoundingClientRect(),w=84,h=112,k=.72,d=Math.min(devicePixelRatio||1,2),left=r.left+r.width/2-w/2,top=r.top+4;
+    ultraLightSource.style.left=left+'px';ultraLightSource.style.top=top+'px';ultraLightSource.style.width=w+'px';ultraLightSource.style.height=h+'px';
+    if(ultraLightSource.width!==Math.round(w*d)||ultraLightSource.height!==Math.round(h*d)){ultraLightSource.width=Math.round(w*d);ultraLightSource.height=Math.round(h*d);}
+    if(!ultraRenderer)ultraRenderer=KockMovingHead.createRenderer(ultraLightSource);
+    const dx=pointerPosition.x-(left+w/2),dy=pointerPosition.y-(top+23+44*k/Math.hypot(1,.14));
+    const a=dx<0?-Math.PI/2:Math.PI/2,b=Math.atan2(Math.abs(dx),dy*Math.hypot(1,.14));
+    ultraRenderer.begin(w,h);ultraRenderer.moving(w/2,23,k,a,b,1,[255,246,220]);ultraRenderer.end();
+    const o=KockMovingHead.optical(a,b),q=o.project(o.lens),sx=left+w/2+q[0]*k,sy=top+23+q[1]*k;
+    const angle=Math.atan2(pointerPosition.y-sy,pointerPosition.x-sx)*180/Math.PI-90;
+    for(const [key,val] of Object.entries({'mouse-x':pointerPosition.x+'px','mouse-y':pointerPosition.y+'px','beam-x':sx+'px','beam-y':sy+'px','beam-angle':angle+'deg','beam-length':Math.hypot(pointerPosition.x-sx,pointerPosition.y-sy)+'px'}))document.body.style.setProperty('--'+key,val);
     requestAnimationFrame(animateLight);
   }
 

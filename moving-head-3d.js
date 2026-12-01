@@ -95,6 +95,9 @@ function fxUnit(flame){
  return faces.splice(0);
 }
 const sparkFaces=fxUnit(false),flameFaces=fxUnit(true);
+box('fixed',0,-13,0,38,26,32,[34,38,43],3);box('fixed',0,-13,16.5,31,16,2,[12,15,18],1.5);box('fixed',0,-29,0,28,5,21,[28,32,36],1);box('fixed',0,-29,-.5,13,5.5,10,[16,38,31],1);
+for(let i=0;i<5;i++)box('fixed',-12+i*6,-8,17.8,2,7,1,[6,9,12],.4);
+box('fixed',0,-30,1,7,1,7,[48,98,72],.3);const laserFaces=faces.splice(0);
 
 function transform(p,group,a,b){if(group==='base'||group==='fixed')return p;if(group==='head')p=add(tilt(p,b),[0,44,0]);return pan(p,a)}
 // Depth-tested rasterization: per-fragment occlusion, not polygon-center sorting.
@@ -133,7 +136,7 @@ function createRenderer(canvas){
   }ctx.putImageData(image,0,0);
  }
  function end(){if(!gl){rasterize();return;}gl.useProgram(program);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(position);gl.vertexAttribPointer(position,3,gl.FLOAT,false,24,0);gl.enableVertexAttribArray(colorLoc);gl.vertexAttribPointer(colorLoc,3,gl.FLOAT,false,24,12);gl.drawArrays(gl.TRIANGLES,0,vertices.length/6);}
- return {begin,end,fx:(x,y,s,flame)=>draw(flame?flameFaces:sparkFaces,x,y,s,0,0,0,[0,0,0]),mode:gl?'webgl-depth':'software-depth',moving:(...args)=>draw(movingFaces,...args),blinder:(x,y,s,level)=>draw(blinderFaces,x,y,s,0,0,level,[255,Math.round(135+105*level),Math.round(54+166*level)])};
+ return {begin,end,laser:(x,y,s)=>draw(laserFaces,x,y,s,0,0,0,[0,0,0]),fx:(x,y,s,flame)=>draw(flame?flameFaces:sparkFaces,x,y,s,0,0,0,[0,0,0]),mode:gl?'webgl-depth':'software-depth',moving:(...args)=>draw(movingFaces,...args),blinder:(x,y,s,level)=>draw(blinderFaces,x,y,s,0,0,level,[255,Math.round(135+105*level),Math.round(54+166*level)])};
 }
 function optical(a,b){return {axis:pan(tilt([0,1,0],b),a),lens:transform([0,35,0],'head',a,b),project:P};}
 window.KockMovingHead={createRenderer,optical};

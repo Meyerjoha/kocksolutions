@@ -46,7 +46,7 @@ function create(canvas,sparkButton,flameButton){
   }
   c.globalCompositeOperation='source-over';
  }
- return {layout,render,reset};
+ return {layout,render,reset,set:(key,value)=>{if(key in state&&state[key]!==value){state[key]=value;sync();}}};
 }
 window.KockStageFX={create};
 })();
