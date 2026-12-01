@@ -400,3 +400,12 @@ section{width:min(90%,var(--content));margin:auto;padding:132px 0 80px} .page{mi
 @media(max-height:420px){.lightshow-overlay{gap:4px;padding-bottom:4px}.blinder-console{padding:8px;gap:4px}.blinder-console .mh-controls button{min-height:40px}.blinder-heading h2{font-size:1rem}}
 
 .mh-geometry{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block}
+
+/* Stage FX: particles behind depth-tested fixture geometry */
+.fx-particles{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block}
+.mh-controls{grid-template-columns:repeat(4,minmax(0,1fr))}
+#sparkToggle,#flameToggle{font-weight:700;letter-spacing:.04em;min-height:64px}
+#sparkToggle span,#flameToggle span{display:block;font-size:.75rem;color:#aaa}
+#sparkToggle[aria-pressed=true]{background:#4b3b20;border-color:#e1b45f}#sparkToggle[aria-pressed=true] span{color:#ffe0a2}
+#flameToggle[aria-pressed=true]{background:#51291f;border-color:#e58b50}#flameToggle[aria-pressed=true] span{color:#ffd0a4}
+@media(max-width:600px){.mh-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.mh-controls button,#sparkToggle,#flameToggle{min-height:46px!important}}
