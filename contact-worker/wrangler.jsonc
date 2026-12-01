@@ -1,4 +1,4 @@
-﻿{
+{
   "name": "kocksolutions-contact",
   "main": "worker.mjs",
   "compatibility_date": "2026-12-01",
@@ -14,4 +14,3 @@
     "consumers": [{"queue":"kocksolutions-contact","max_batch_size":5,"max_batch_timeout":1,"max_retries":12,"dead_letter_queue":"kocksolutions-contact-failed"}]
   }
 }
-

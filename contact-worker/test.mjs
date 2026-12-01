@@ -13,4 +13,14 @@ limit=false;assert.equal((await worker.fetch(request(),env)).status,429);limit=t
 fail=true;assert.equal((await worker.fetch(request(),env)).status,503);fail=false;
 let ack=0,retry=0;const msg={body:queued[0],ack:()=>ack++,retry:()=>retry++};await worker.queue({messages:[msg]},env);assert.equal(ack,1);assert.equal(emails[0].replyTo,payload.email);fail=true;await worker.queue({messages:[msg]},env);assert.equal(retry,1);
 assert.equal((await worker.fetch(new Request(url,{method:'OPTIONS',headers:{Origin:origin}}),env)).status,204);
+fail=false;
+assert.equal(emails[0].to,'hannothom@gmail.com');
+assert.equal(emails[0].subject,'Neue Kontaktanfrage | Kocksolutions');
+assert.ok(emails[0].html.includes('Neue Kontaktanfrage'));
+assert.ok(emails[0].text.includes(payload.Nachricht));
+await worker.queue({messages:[{body:{...queued[0],Name:'<script>test</script>',Nachricht:'<img src=x onerror=alert(1)>\nGrüße',created:'2026-12-01T16:08:00Z'},ack(){},retry(){assert.fail('unexpected retry')}}]},env);
+assert.ok(emails.at(-1).html.includes('&lt;script&gt;'));
+assert.ok(emails.at(-1).html.includes('&lt;img'));
+assert.ok(emails.at(-1).html.includes('17:08'));
+assert.ok(emails.at(-1).html.includes('Grüße'));
 console.log('All mock tests passed');
