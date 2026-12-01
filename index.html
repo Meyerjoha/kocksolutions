@@ -183,13 +183,14 @@
         <input type="hidden" name="_subject" value="Neue Anfrage über kocksolutions.de">
         <input type="hidden" name="_template" value="table">
         <input type="hidden" name="_captcha" value="false">
+        <div hidden aria-hidden="true"><input type="text" name="_honey" tabindex="-1" autocomplete="off"></div>
         <div class="field">
           <label for="name">Name</label>
-          <input type="text" id="name" name="Name" required>
+          <input type="text" id="name" name="Name" autocomplete="name" required>
         </div>
         <div class="field">
           <label for="email">E-Mail</label>
-          <input type="email" id="email" name="E-Mail" required>
+          <input type="email" id="email" name="email" autocomplete="email" required>
         </div>
         <div class="field">
           <label for="event">Art der Veranstaltung</label>
@@ -201,6 +202,7 @@
         </div>
         <button type="submit" class="btn btn-primary submit-button">Nachricht senden</button>
         <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
+        <p id="contactFallback" hidden style="font-size:.85rem;line-height:1.55">Alternativ: <a id="contactMailDraft" href="mailto:info@kocksolutions.de" style="text-decoration:underline">Anfrage im E-Mail-Programm öffnen</a>. Falls der erste Versand bereits angekommen ist, kann erneutes Senden eine doppelte Anfrage erzeugen.</p>
       </form>
     </div>
   </section>
@@ -683,27 +685,48 @@
 
 
 
+  const contactFallback = document.getElementById('contactFallback');
+  const contactMailDraft = document.getElementById('contactMailDraft');
+  function updateContactDraft() {
+    const data = new FormData(contactForm);
+    const body = ['Name: '+(data.get('Name')||''), 'E-Mail: '+(data.get('email')||''), 'Veranstaltung: '+(data.get('Veranstaltung')||''), '', data.get('Nachricht')||''].join('\r\n');
+    contactMailDraft.href = 'mailto:info@kocksolutions.de?subject='+encodeURIComponent('Anfrage über kocksolutions.de')+'&body='+encodeURIComponent(body);
+  }
+  contactForm.addEventListener('input', updateContactDraft);
   contactForm.addEventListener('submit', async event => {
     event.preventDefault();
     const submitButton = contactForm.querySelector('button[type="submit"]');
+    if (submitButton.disabled) return;
+    updateContactDraft();
+    contactFallback.hidden = true;
+    if (location.protocol === 'file:' || navigator.onLine === false) {
+      formStatus.textContent = 'Der Online-Versand benötigt eine Internetverbindung und die gehostete Website. Alternativ können Sie die Anfrage per E-Mail öffnen.';
+      formStatus.className = 'form-status is-error';
+      contactFallback.hidden = false;
+      return;
+    }
     submitButton.disabled = true;
-    formStatus.textContent = 'Nachricht wird gesendet ...';
+    contactForm.setAttribute('aria-busy','true');
+    formStatus.textContent = 'Nachricht wird gesendet …';
     formStatus.className = 'form-status is-sending';
-
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 12000);
     try {
-      // Native HTML email validation avoids external DNS requests and false rejections.
-
+      const payload = Object.fromEntries(new FormData(contactForm));
       const response = await fetch(contactForm.action, {
         method: 'POST',
-        body: new FormData(contactForm),
-        headers: { Accept: 'application/json' }
+        body: JSON.stringify(payload),
+        headers: {'Content-Type':'application/json', Accept:'application/json'},
+        signal: controller.signal,
+        credentials: 'omit'
       });
-
+      if (!response.ok) throw new Error('HTTP '+response.status);
       const result = await response.json();
-      if (!response.ok || String(result.success) !== 'true') throw new Error('Der Versand konnte nicht bestätigt werden. Bitte nutzen Sie alternativ die E-Mail-Adresse.');
+      if (String(result.success) !== 'true') throw new Error('Nicht bestätigt');
       contactForm.reset();
-      formStatus.textContent = '';
-      formStatus.className = 'form-status';
+      updateContactDraft();
+      formStatus.textContent = 'Der Maildienst hat Ihre Anfrage angenommen.';
+      formStatus.className = 'form-status is-success';
       successOverlay.classList.add('is-visible');
       successOverlay.setAttribute('aria-hidden', 'false');
       window.setTimeout(() => {
@@ -711,9 +734,14 @@
         successOverlay.setAttribute('aria-hidden', 'true');
       }, 3000);
     } catch (error) {
-      formStatus.textContent = error.message || 'Der Versand ist fehlgeschlagen. Bitte versuchen Sie es erneut.';
+      formStatus.textContent = controller.signal.aborted
+        ? 'Der Maildienst antwortet nicht rechtzeitig. Der Versand konnte nicht bestätigt werden.'
+        : 'Der Maildienst ist nicht erreichbar oder hat den Versand nicht bestätigt. Ihre Eingaben bleiben erhalten.';
       formStatus.className = 'form-status is-error';
+      contactFallback.hidden = false;
     } finally {
+      clearTimeout(timeout);
+      contactForm.removeAttribute('aria-busy');
       submitButton.disabled = false;
     }
   });
