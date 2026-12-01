@@ -179,26 +179,23 @@
           <div class="value"><a href="mailto:info@kocksolutions.de">info@kocksolutions.de</a></div>
         </div>
       </div>
-      <form id="contactForm" action="https://formsubmit.co/ajax/info@kocksolutions.de" method="POST">
-        <input type="hidden" name="_subject" value="Neue Anfrage über kocksolutions.de">
-        <input type="hidden" name="_template" value="table">
-        <input type="hidden" name="_captcha" value="false">
+      <form id="contactForm" action="https://kontakt-api.kocksolutions.de/api/contact" method="POST">
         <div hidden aria-hidden="true"><input type="text" name="_honey" tabindex="-1" autocomplete="off"></div>
         <div class="field">
           <label for="name">Name</label>
-          <input type="text" id="name" name="Name" autocomplete="name" required>
+          <input type="text" id="name" name="Name" autocomplete="name" maxlength="120" required>
         </div>
         <div class="field">
           <label for="email">E-Mail</label>
-          <input type="email" id="email" name="email" autocomplete="email" required>
+          <input type="email" id="email" name="email" autocomplete="email" maxlength="254" required>
         </div>
         <div class="field">
           <label for="event">Art der Veranstaltung</label>
-          <input type="text" id="event" name="Veranstaltung" placeholder="z. B. Firmenfeier, Konzert, Hochzeit">
+          <input type="text" id="event" name="Veranstaltung" maxlength="200" placeholder="z. B. Firmenfeier, Konzert, Hochzeit">
         </div>
         <div class="field">
           <label for="message">Nachricht</label>
-          <textarea id="message" name="Nachricht" required></textarea>
+          <textarea id="message" name="Nachricht" maxlength="5000" required></textarea>
         </div>
         <button type="submit" class="btn btn-primary submit-button">Nachricht senden</button>
         <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
@@ -242,7 +239,7 @@
 </footer>
 
 <div class="success-overlay" id="successOverlay" role="alert" aria-live="assertive" aria-hidden="true">
-  <p>Danke! Ihre Nachricht wurde gesendet.</p>
+  <p>Danke! Ihre Anfrage wurde zur Zustellung angenommen.</p>
 </div>
 
 <script src="moving-head-3d.js?v=6"></script>
@@ -707,10 +704,10 @@
     }
     submitButton.disabled = true;
     contactForm.setAttribute('aria-busy','true');
-    formStatus.textContent = 'Nachricht wird gesendet …';
+    formStatus.textContent = 'Anfrage wird übermittelt …';
     formStatus.className = 'form-status is-sending';
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 12000);
+    const timeout = setTimeout(() => controller.abort(), 8000);
     try {
       const payload = Object.fromEntries(new FormData(contactForm));
       const response = await fetch(contactForm.action, {
@@ -720,12 +717,14 @@
         signal: controller.signal,
         credentials: 'omit'
       });
-      if (!response.ok) throw new Error('HTTP '+response.status);
+      if (response.status === 429) throw new Error('RATE_LIMIT');
+      if (response.status === 400) throw new Error('INVALID');
+      if (response.status !== 202) throw new Error('HTTP '+response.status);
       const result = await response.json();
-      if (String(result.success) !== 'true') throw new Error('Nicht bestätigt');
+      if (result.accepted !== true || typeof result.id !== 'string') throw new Error('Nicht bestätigt');
       contactForm.reset();
       updateContactDraft();
-      formStatus.textContent = 'Der Maildienst hat Ihre Anfrage angenommen.';
+      formStatus.textContent = 'Ihre Anfrage wurde zur E-Mail-Zustellung angenommen.';
       formStatus.className = 'form-status is-success';
       successOverlay.classList.add('is-visible');
       successOverlay.setAttribute('aria-hidden', 'false');
@@ -735,8 +734,10 @@
       }, 3000);
     } catch (error) {
       formStatus.textContent = controller.signal.aborted
-        ? 'Der Maildienst antwortet nicht rechtzeitig. Der Versand konnte nicht bestätigt werden.'
-        : 'Der Maildienst ist nicht erreichbar oder hat den Versand nicht bestätigt. Ihre Eingaben bleiben erhalten.';
+        ? 'Die Annahme der Anfrage konnte nicht bestätigt werden.'
+        : error.message === 'RATE_LIMIT' ? 'Zu viele Anfragen. Bitte warten Sie eine Minute.'
+        : error.message === 'INVALID' ? 'Bitte überprüfen Sie Ihre Eingaben.'
+        : 'Die Annahme ist derzeit nicht möglich. Ihre Eingaben bleiben erhalten.';
       formStatus.className = 'form-status is-error';
       contactFallback.hidden = false;
     } finally {

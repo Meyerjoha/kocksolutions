@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import worker from './worker.mjs';
+const queued=[];const emails=[];let limit=true;let fail=false;
+const env={CONTACT_LIMIT:{limit:async()=>({success:limit})},GLOBAL_LIMIT:{limit:async()=>({success:true})},CONTACT_QUEUE:{send:async d=>{if(fail)throw Error('queue');queued.push(d)}},EMAIL:{send:async d=>{if(fail)throw Error('mail');emails.push(d)}}};
+const origin='https://kocksolutions.de',url='https://kontakt-api.kocksolutions.de/api/contact';
+const payload={Name:'Test',email:'test@example.com',Veranstaltung:'Demo',Nachricht:'Eine Testnachricht.',_honey:''};
+const request=(data=payload,src=origin)=>new Request(url,{method:'POST',headers:{Origin:src,'Content-Type':'application/json'},body:JSON.stringify(data)});
+let r=await worker.fetch(request(),env);assert.equal(r.status,202);assert.equal((await r.json()).id,queued[0].id);assert.equal(emails.length,0);
+assert.equal((await worker.fetch(request({...payload,email:'invalid'}),env)).status,400);
+assert.equal((await worker.fetch(request(payload,'https://evil.example'),env)).status,403);
+assert.equal((await worker.fetch(request({...payload,_honey:'bot'}),env)).status,400);
+limit=false;assert.equal((await worker.fetch(request(),env)).status,429);limit=true;
+fail=true;assert.equal((await worker.fetch(request(),env)).status,503);fail=false;
+let ack=0,retry=0;const msg={body:queued[0],ack:()=>ack++,retry:()=>retry++};await worker.queue({messages:[msg]},env);assert.equal(ack,1);assert.equal(emails[0].replyTo,payload.email);fail=true;await worker.queue({messages:[msg]},env);assert.equal(retry,1);
+assert.equal((await worker.fetch(new Request(url,{method:'OPTIONS',headers:{Origin:origin}}),env)).status,204);
+console.log('All mock tests passed');
