@@ -1,4 +1,4 @@
-const allowed = new Set(['https://kocksolutions.de','https://www.kocksolutions.de']);
+﻿const allowed = new Set(['https://kocksolutions.de','https://www.kocksolutions.de']);
 const emailPattern = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
 const fields = [['Name',120,true],['email',254,true],['Veranstaltung',200,false],['Nachricht',5000,true]];
 function reply(origin,status,body){
@@ -36,9 +36,10 @@ export default {
     for(const message of batch.messages){
       const d=message.body;
       try{
-        await env.EMAIL.send({to:'info@kocksolutions.de',from:'formular@kocksolutions.de',replyTo:d.email,subject:'Neue Anfrage über kocksolutions.de',text:[`Anfrage-ID: ${d.id}`,`Eingang: ${d.created}`,`Name: ${d.Name}`,`E-Mail: ${d.email}`,`Veranstaltung: ${d.Veranstaltung||'–'}`,'',d.Nachricht].join('\n')});
+        await env.EMAIL.send({to:'hannothom@gmail.com',from:'formular@kocksolutions.de',replyTo:d.email,subject:'Neue Anfrage Ã¼ber kocksolutions.de',text:[`Anfrage-ID: ${d.id}`,`Eingang: ${d.created}`,`Name: ${d.Name}`,`E-Mail: ${d.email}`,`Veranstaltung: ${d.Veranstaltung||'â€“'}`,'',d.Nachricht].join('\n')});
         message.ack();
       }catch(error){console.error('Contact delivery failed',d.id,error?.code||error?.name||'error');message.retry({delaySeconds:60});}
     }
   }
 };
+
