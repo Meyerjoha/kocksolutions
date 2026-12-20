@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="Veranstaltungstechnik aus Aachen: Lichttechnik, Lichtdesign, Rigging und technische Planung für Ihre Veranstaltung.">
 <title>kocksolutions — ihr Event mit Happy End</title>
-<link rel="stylesheet" href="style.css?v=20261220-tools-tabs">
+<link rel="stylesheet" href="style.css?v=20261220-tools-menu">
 <link rel="stylesheet" href="service-animations.css?v=20261201-flash5">
 <link rel="icon" href="website-images/branding/favicon.ico?v=2" sizes="any">
 <link rel="apple-touch-icon" href="website-images/branding/favicon.png?v=2">
@@ -38,7 +38,15 @@
     <a href="#leistungen" data-page="leistungen">Leistungen</a>
     <a href="#ueberuns" data-page="ueberuns">Über uns</a>
     <a href="#kontakt" data-page="kontakt">Kontakt</a>
-    <a href="#tools" data-page="tools">Tools</a>
+    <div class="nav-group">
+      <a href="#tools" data-page="tools" aria-haspopup="true">Tools</a>
+      <div class="nav-sub" aria-label="Tools">
+        <a href="#tools" data-tool-link="programs">Programme</a>
+        <a href="#tools/blackrack" data-tool-link="blackrack">BlackRack</a>
+        <a href="#tools/loadspread" data-tool-link="loadspread">Load Spread</a>
+        <a href="#tools/loadbar" data-tool-link="loadbar">Loadbar</a>
+      </div>
+    </div>
   </div>
 </nav>
 
@@ -212,13 +220,6 @@
       <p>Interne Werkzeuge und Downloads an einem Ort.</p>
     </div>
     <div class="tools-panel">
-      <div class="tools-tabs" role="tablist" aria-label="Tools">
-        <button type="button" role="tab" id="toolTab-programs" aria-controls="toolPanel-programs" aria-selected="true" data-tool-tab="programs">Programme</button>
-        <button type="button" role="tab" id="toolTab-blackrack" aria-controls="toolPanel-blackrack" aria-selected="false" tabindex="-1" data-tool-tab="blackrack">BlackRack</button>
-        <button type="button" role="tab" id="toolTab-loadspread" aria-controls="toolPanel-loadspread" aria-selected="false" tabindex="-1" data-tool-tab="loadspread">Load Spread</button>
-        <button type="button" role="tab" id="toolTab-loadbar" aria-controls="toolPanel-loadbar" aria-selected="false" tabindex="-1" data-tool-tab="loadbar">Loadbar</button>
-      </div>
-      <div id="toolPanel-programs" role="tabpanel" aria-labelledby="toolTab-programs" class="tools-tabpanel">
       <div id="toolsContent" class="tools-content">
         <div class="tools-toolbar">
           <p class="tools-notice">Die Programmliste ist öffentlich. Downloads werden über Nextcloud bereitgestellt.</p>
@@ -234,19 +235,19 @@
           <div id="toolDetailsDownload" class="tool-actions"></div>
         </section>
       </div>
-      </div>
-      <!-- Web-Tools: jeder Reiter lädt sein Tool aus tools/<name>/ beim ersten Öffnen direkt in die Seite (tools/tool-host.js). -->
-      <div id="toolPanel-blackrack" role="tabpanel" aria-labelledby="toolTab-blackrack" class="tools-tabpanel tool-app" hidden>
-        <div class="ks-tool" data-tool="blackrack"></div>
-      </div>
-      <div id="toolPanel-loadspread" role="tabpanel" aria-labelledby="toolTab-loadspread" class="tools-tabpanel tool-app" hidden>
-        <div class="ks-tool" data-tool="loadspread"></div>
-      </div>
-      <div id="toolPanel-loadbar" role="tabpanel" aria-labelledby="toolTab-loadbar" class="tools-tabpanel tool-app" hidden>
-        <div class="ks-tool" data-tool="loadbar"></div>
-      </div>
     </div>
   </section>
+</div>
+
+<!-- ================= WEB-TOOLS: je eine volle Seite, Inhalt lädt tools/tool-host.js beim ersten Öffnen ================= -->
+<div class="page tool-page" id="page-tool-blackrack" aria-label="BlackRack – Rack-, Kabel- und Stromplaner">
+  <div class="ks-tool" data-tool="blackrack"></div>
+</div>
+<div class="page tool-page" id="page-tool-loadspread" aria-label="Load Spread – Phasenlastplanung">
+  <div class="ks-tool" data-tool="loadspread"></div>
+</div>
+<div class="page tool-page" id="page-tool-loadbar" aria-label="Loadbar – Ladeplaner für Transporter und Anhänger">
+  <div class="ks-tool" data-tool="loadbar"></div>
 </div>
 
 </main>
@@ -297,7 +298,8 @@
       const direction = pageOrder.indexOf(nextPage) > pageOrder.indexOf(currentPage) ? 'page-enter-right' : 'page-enter-left';
       pages.forEach(p => p.classList.remove('active', 'page-enter-right', 'page-enter-left'));
       nextPage.classList.add('active', direction);
-      document.querySelectorAll('.nav-links a').forEach(a => { const active = a.dataset.page === id; a.classList.toggle('active', active); if(active) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
+      const navId = id.startsWith('tool-') ? 'tools' : id;
+      document.querySelectorAll('.nav-links a[data-page]').forEach(a => { const active = a.dataset.page === navId; a.classList.toggle('active', active); if(active) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
       window.scrollTo({top:0, behavior:'auto'});
     }
     navLinksEl.classList.remove('open');
@@ -314,49 +316,38 @@
     });
   });
 
+  // Web-Tools haben eigene Seiten (#tools/<name>), im Menü stehen sie unter „Tools“.
+  function openTool(name){
+    const page = document.getElementById('page-tool-' + name);
+    if (!page) return false;
+    showPage('tool-' + name);
+    const host = page.querySelector('.ks-tool');
+    window.KSTools.mount(host.dataset.tool, host);
+    return true;
+  }
   function syncPage(){
-    // #tools/<name> öffnet direkt den passenden Tools-Reiter
     const [id, tool] = (location.hash.slice(1) || 'home').split('/');
+    if (id === 'tools' && tool && openTool(tool)) return;
     if (!document.getElementById('page-' + id)) return;
     showPage(id);
-    if (id === 'tools') { loadTools(); if (tool) selectToolTab(tool); }
+    if (id === 'tools') loadTools();
   }
   window.addEventListener('popstate', syncPage);
-  // Tools-Reiter: Programme (Downloads) und eingebettete Web-Tools
-  const toolTabs = Array.from(document.querySelectorAll('[data-tool-tab]'));
-  function selectToolTab(name, focus){
-    if (!toolTabs.some(tab => tab.dataset.toolTab === name)) return;
-    toolTabs.forEach(tab => {
-      const on = tab.dataset.toolTab === name;
-      tab.setAttribute('aria-selected', String(on));
-      tab.tabIndex = on ? 0 : -1;
-      const panel = document.getElementById(tab.getAttribute('aria-controls'));
-      if (!panel) return;
-      panel.hidden = !on;
-      const host = panel.querySelector('.ks-tool');
-      if (on && host) window.KSTools.mount(host.dataset.tool, host);
-      if (on && focus) tab.focus();
+  document.querySelectorAll('[data-tool-link]').forEach(link => {
+    link.addEventListener('click', event => {
+      event.preventDefault();
+      const name = link.dataset.toolLink;
+      if (name === 'programs') { history.pushState(null, '', '#tools'); showPage('tools'); loadTools(); }
+      else { history.pushState(null, '', '#tools/' + name); openTool(name); }
+      link.blur();
     });
-  }
-  // Drucken aus einem Tool-Reiter: nur das Tool drucken, nicht die ganze Website.
+  });
+  // Drucken aus einem Tool: nur das Tool drucken, nicht die ganze Website.
   window.addEventListener('beforeprint', () => {
-    const page = document.getElementById('page-tools');
-    const open = page && getComputedStyle(page).display !== 'none' && page.querySelector('.tool-app:not([hidden])');
+    const open = document.querySelector('.tool-page.active');
     document.documentElement.classList.toggle('ks-print-tool', !!open);
   });
   window.addEventListener('afterprint', () => document.documentElement.classList.remove('ks-print-tool'));
-  toolTabs.forEach((tab, i) => {
-    tab.addEventListener('click', () => {
-      selectToolTab(tab.dataset.toolTab);
-      history.replaceState(null, '', '#tools/' + tab.dataset.toolTab);
-    });
-    tab.addEventListener('keydown', event => {
-      if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
-      event.preventDefault();
-      const next = toolTabs[(i + (event.key === 'ArrowRight' ? 1 : toolTabs.length - 1)) % toolTabs.length];
-      selectToolTab(next.dataset.toolTab, true);
-    });
-  });
 
   async function loadTools(catalogPath = 'tools/catalog.json'){
     toolsListStatus.textContent = 'Programme werden geladen ...';
