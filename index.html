@@ -212,6 +212,11 @@
       <p>Interne Werkzeuge und Downloads an einem Ort.</p>
     </div>
     <div class="tools-panel">
+      <div class="tools-tabs" role="tablist" aria-label="Tools">
+        <button type="button" role="tab" id="toolTab-programs" aria-controls="toolPanel-programs" aria-selected="true" data-tool-tab="programs">Programme</button>
+        <button type="button" role="tab" id="toolTab-blackrack" aria-controls="toolPanel-blackrack" aria-selected="false" tabindex="-1" data-tool-tab="blackrack">BlackRack</button>
+      </div>
+      <div id="toolPanel-programs" role="tabpanel" aria-labelledby="toolTab-programs" class="tools-tabpanel">
       <div id="toolsContent" class="tools-content">
         <div class="tools-toolbar">
           <p class="tools-notice">Die Programmliste ist öffentlich. Downloads werden über Nextcloud bereitgestellt.</p>
@@ -226,6 +231,15 @@
           </div>
           <div id="toolDetailsDownload" class="tool-actions"></div>
         </section>
+      </div>
+      </div>
+      <!-- Web-Tools: jeder Reiter lädt sein Tool aus tools/<name>/ erst beim ersten Öffnen (data-src). -->
+      <div id="toolPanel-blackrack" role="tabpanel" aria-labelledby="toolTab-blackrack" class="tools-tabpanel tool-embed" data-src="tools/blackrack/index.html" hidden>
+        <div class="tool-embed-bar">
+          <p><strong>BlackRack</strong> · Racks planen, Kabel verbinden, Stromverteilung prüfen. Deine Daten bleiben im Browser.</p>
+          <a class="btn btn-ghost" href="tools/blackrack/index.html" target="_blank" rel="noopener">Vollbild öffnen ↗</a>
+        </div>
+        <iframe title="BlackRack – Rack-, Kabel- und Stromplaner"></iframe>
       </div>
     </div>
   </section>
@@ -302,6 +316,31 @@
     if (id === 'tools') loadTools();
   }
   window.addEventListener('popstate', syncPage);
+  // Tools-Reiter: Programme (Downloads) und eingebettete Web-Tools
+  const toolTabs = Array.from(document.querySelectorAll('[data-tool-tab]'));
+  function selectToolTab(name, focus){
+    toolTabs.forEach(tab => {
+      const on = tab.dataset.toolTab === name;
+      tab.setAttribute('aria-selected', String(on));
+      tab.tabIndex = on ? 0 : -1;
+      const panel = document.getElementById(tab.getAttribute('aria-controls'));
+      if (!panel) return;
+      panel.hidden = !on;
+      const frame = panel.querySelector('iframe');
+      if (on && frame && panel.dataset.src && !frame.getAttribute('src')) frame.src = panel.dataset.src;
+      if (on && focus) tab.focus();
+    });
+  }
+  toolTabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => selectToolTab(tab.dataset.toolTab));
+    tab.addEventListener('keydown', event => {
+      if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+      event.preventDefault();
+      const next = toolTabs[(i + (event.key === 'ArrowRight' ? 1 : toolTabs.length - 1)) % toolTabs.length];
+      selectToolTab(next.dataset.toolTab, true);
+    });
+  });
+
   async function loadTools(catalogPath = 'tools/catalog.json'){
     toolsListStatus.textContent = 'Programme werden geladen ...';
     toolsListStatus.className = 'form-status is-sending';

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BlackRack – Rack-, Kabel- und Stromplaner | Kocksolutions</title>
+<meta name="description" content="BlackRack: Racks planen, Geräte einbauen, Kabel verbinden und Stromverteilung prüfen. Läuft komplett im Browser.">
+<link rel="icon" href="../../website-images/branding/favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="blackrack.css">
+</head>
+<body>
+<div class="br-app" id="app">
+  <header class="br-top">
+    <div class="br-brand">
+      <span class="br-logo">BLACK<b>RACK</b></span>
+      <button type="button" class="br-project-name" id="projectName" title="Projekt umbenennen"></button>
+    </div>
+    <div class="br-actions">
+      <button type="button" data-act="new">Neu</button>
+      <button type="button" data-act="open">Öffnen</button>
+      <button type="button" data-act="save">Speichern</button>
+      <button type="button" data-act="demo">Beispiel</button>
+      <span class="br-sep" aria-hidden="true"></span>
+      <button type="button" data-act="undo" title="Rückgängig (Strg+Z)" aria-label="Rückgängig">↶</button>
+      <button type="button" data-act="redo" title="Wiederholen (Strg+Y)" aria-label="Wiederholen">↷</button>
+      <span class="br-sep" aria-hidden="true"></span>
+      <button type="button" data-act="csv">CSV</button>
+      <button type="button" data-act="print">Drucken / PDF</button>
+    </div>
+  </header>
+  <nav class="br-tabs" role="tablist" aria-label="Ansicht">
+    <button type="button" role="tab" data-view="rack" aria-selected="true">Rack</button>
+    <button type="button" role="tab" data-view="cable" aria-selected="false">Kabel</button>
+    <button type="button" role="tab" data-view="power" aria-selected="false">Strom</button>
+    <button type="button" role="tab" data-view="check" aria-selected="false">Prüfung <span class="br-badge" id="checkBadge"></span></button>
+    <span class="br-status" id="status" role="status" aria-live="polite"></span>
+  </nav>
+  <main class="br-main" id="view"></main>
+  <footer class="br-foot">
+    <span>Nur Planung – keine elektrische, statische oder thermische Freigabe.</span>
+    <span>Daten bleiben in deinem Browser. Strg+Z / Strg+Y / Strg+S</span>
+  </footer>
+</div>
+<div id="print" class="br-print" aria-hidden="true"></div>
+<input type="file" id="fileInput" hidden>
+<script src="core.js"></script>
+<script src="samples.js"></script>
+<script src="app.js"></script>
+<script src="cable.js"></script>
+<script src="power.js"></script>
+<script src="report.js"></script>
+</body>
+</html>
