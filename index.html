@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="Veranstaltungstechnik aus Aachen: Lichttechnik, Lichtdesign, Rigging und technische Planung für Ihre Veranstaltung.">
 <title>kocksolutions — ihr Event mit Happy End</title>
-<link rel="stylesheet" href="style.css?v=20261201-hoist-icon1">
+<link rel="stylesheet" href="style.css?v=20261220-tools-tabs">
 <link rel="stylesheet" href="service-animations.css?v=20261201-flash5">
 <link rel="icon" href="website-images/branding/favicon.ico?v=2" sizes="any">
 <link rel="apple-touch-icon" href="website-images/branding/favicon.png?v=2">
@@ -215,6 +215,8 @@
       <div class="tools-tabs" role="tablist" aria-label="Tools">
         <button type="button" role="tab" id="toolTab-programs" aria-controls="toolPanel-programs" aria-selected="true" data-tool-tab="programs">Programme</button>
         <button type="button" role="tab" id="toolTab-blackrack" aria-controls="toolPanel-blackrack" aria-selected="false" tabindex="-1" data-tool-tab="blackrack">BlackRack</button>
+        <button type="button" role="tab" id="toolTab-loadspread" aria-controls="toolPanel-loadspread" aria-selected="false" tabindex="-1" data-tool-tab="loadspread">Load Spread</button>
+        <button type="button" role="tab" id="toolTab-loadbar" aria-controls="toolPanel-loadbar" aria-selected="false" tabindex="-1" data-tool-tab="loadbar">Loadbar</button>
       </div>
       <div id="toolPanel-programs" role="tabpanel" aria-labelledby="toolTab-programs" class="tools-tabpanel">
       <div id="toolsContent" class="tools-content">
@@ -233,13 +235,15 @@
         </section>
       </div>
       </div>
-      <!-- Web-Tools: jeder Reiter lädt sein Tool aus tools/<name>/ erst beim ersten Öffnen (data-src). -->
-      <div id="toolPanel-blackrack" role="tabpanel" aria-labelledby="toolTab-blackrack" class="tools-tabpanel tool-embed" data-src="tools/blackrack/index.html" hidden>
-        <div class="tool-embed-bar">
-          <p><strong>BlackRack</strong> · Racks planen, Kabel verbinden, Stromverteilung prüfen. Deine Daten bleiben im Browser.</p>
-          <a class="btn btn-ghost" href="tools/blackrack/index.html" target="_blank" rel="noopener">Vollbild öffnen ↗</a>
-        </div>
-        <iframe title="BlackRack – Rack-, Kabel- und Stromplaner"></iframe>
+      <!-- Web-Tools: jeder Reiter lädt sein Tool aus tools/<name>/ beim ersten Öffnen direkt in die Seite (tools/tool-host.js). -->
+      <div id="toolPanel-blackrack" role="tabpanel" aria-labelledby="toolTab-blackrack" class="tools-tabpanel tool-app" hidden>
+        <div class="ks-tool" data-tool="blackrack"></div>
+      </div>
+      <div id="toolPanel-loadspread" role="tabpanel" aria-labelledby="toolTab-loadspread" class="tools-tabpanel tool-app" hidden>
+        <div class="ks-tool" data-tool="loadspread"></div>
+      </div>
+      <div id="toolPanel-loadbar" role="tabpanel" aria-labelledby="toolTab-loadbar" class="tools-tabpanel tool-app" hidden>
+        <div class="ks-tool" data-tool="loadbar"></div>
       </div>
     </div>
   </section>
@@ -259,6 +263,7 @@
 <script src="stage-fx.js?v=2"></script>
 <script src="website-audio/demo-data.js?v=1"></script>
 <script src="show-audio.js?v=2"></script>
+<script src="tools/tool-host.js?v=1"></script>
 <script>
   const links = document.querySelectorAll('[data-page]');
   const pages = document.querySelectorAll('.page');
@@ -310,15 +315,17 @@
   });
 
   function syncPage(){
-    const id = location.hash.slice(1) || 'home';
+    // #tools/<name> öffnet direkt den passenden Tools-Reiter
+    const [id, tool] = (location.hash.slice(1) || 'home').split('/');
     if (!document.getElementById('page-' + id)) return;
     showPage(id);
-    if (id === 'tools') loadTools();
+    if (id === 'tools') { loadTools(); if (tool) selectToolTab(tool); }
   }
   window.addEventListener('popstate', syncPage);
   // Tools-Reiter: Programme (Downloads) und eingebettete Web-Tools
   const toolTabs = Array.from(document.querySelectorAll('[data-tool-tab]'));
   function selectToolTab(name, focus){
+    if (!toolTabs.some(tab => tab.dataset.toolTab === name)) return;
     toolTabs.forEach(tab => {
       const on = tab.dataset.toolTab === name;
       tab.setAttribute('aria-selected', String(on));
@@ -326,13 +333,23 @@
       const panel = document.getElementById(tab.getAttribute('aria-controls'));
       if (!panel) return;
       panel.hidden = !on;
-      const frame = panel.querySelector('iframe');
-      if (on && frame && panel.dataset.src && !frame.getAttribute('src')) frame.src = panel.dataset.src;
+      const host = panel.querySelector('.ks-tool');
+      if (on && host) window.KSTools.mount(host.dataset.tool, host);
       if (on && focus) tab.focus();
     });
   }
+  // Drucken aus einem Tool-Reiter: nur das Tool drucken, nicht die ganze Website.
+  window.addEventListener('beforeprint', () => {
+    const page = document.getElementById('page-tools');
+    const open = page && getComputedStyle(page).display !== 'none' && page.querySelector('.tool-app:not([hidden])');
+    document.documentElement.classList.toggle('ks-print-tool', !!open);
+  });
+  window.addEventListener('afterprint', () => document.documentElement.classList.remove('ks-print-tool'));
   toolTabs.forEach((tab, i) => {
-    tab.addEventListener('click', () => selectToolTab(tab.dataset.toolTab));
+    tab.addEventListener('click', () => {
+      selectToolTab(tab.dataset.toolTab);
+      history.replaceState(null, '', '#tools/' + tab.dataset.toolTab);
+    });
     tab.addEventListener('keydown', event => {
       if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
       event.preventDefault();

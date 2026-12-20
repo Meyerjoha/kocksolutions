@@ -3,11 +3,14 @@
 (function () {
   'use strict';
   const C = window.BRCore, SAMPLES = window.BRSamples;
-  const BR = window.BR = { C, views: {} };
+  // Eingebettet als Reiter der Website: Wurzel ist der Shadow-Root des Reiters, sonst das Dokument.
+  const HOST = window.KSTools ? window.KSTools.host('blackrack') : null;
+  const DOC = HOST ? HOST.root : document, BODY = HOST ? HOST.body : document.body;
+  const BR = window.BR = { C, views: {}, DOC };
 
   /* ---------- Hilfen ---------- */
-  const $ = (sel, el = document) => el.querySelector(sel);
-  const $$ = (sel, el = document) => Array.from(el.querySelectorAll(sel));
+  const $ = (sel, el = DOC) => el.querySelector(sel);
+  const $$ = (sel, el = DOC) => Array.from(el.querySelectorAll(sel));
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   const has = C.has;
   const fmtN = (v, unit = '') => (has(v) ? C.fmt(v) + (unit ? ' ' + unit : '') : '?');
@@ -48,7 +51,7 @@
     t.className = 'toast' + (err ? ' err' : '');
     t.setAttribute('role', err ? 'alert' : 'status');
     t.textContent = msg;
-    document.body.append(t);
+    BODY.append(t);
     setTimeout(() => t.remove(), err ? 5200 : 2600);
   }
   BR.toast = toast;
@@ -212,7 +215,7 @@
         <div class="dlg-foot">${(opts.extra || []).map((b, i) => `<button type="button" class="${b.cls || ''}" data-extra="${i}" style="margin-right:auto">${esc(b.label)}</button>`).join('')}
           ${opts.noCancel ? '' : '<button type="button" data-cancel>Abbrechen</button>'}<button type="submit" class="primary">${esc(opts.ok || 'Übernehmen')}</button></div>
       </form>`;
-      document.body.append(dlg);
+      BODY.append(dlg);
       const frm = $('form', dlg);
       const values = () => {
         const v = {};
@@ -858,19 +861,19 @@
       print: () => BR.print()
     };
     $$('[data-act]').forEach((b) => b.addEventListener('click', () => acts[b.dataset.act]()));
-    document.addEventListener('keydown', (e) => {
-      if (document.querySelector('dialog[open]')) return;
+    DOC.addEventListener('keydown', (e) => {
+      if (DOC.querySelector('dialog[open]')) return;
       const k = e.key.toLowerCase();
       if ((e.ctrlKey || e.metaKey) && k === 'z' && !e.shiftKey) { e.preventDefault(); doUndo(); }
       else if ((e.ctrlKey || e.metaKey) && (k === 'y' || (k === 'z' && e.shiftKey))) { e.preventDefault(); doRedo(); }
       else if ((e.ctrlKey || e.metaKey) && k === 's') { e.preventDefault(); saveProject(); }
       else if (k === 'escape') { S.armed = null; S.cable.pending = null; S.cable.trace = null; render(); }
-      else if ((k === 'delete' || k === 'backspace') && S.view === 'rack' && S.unitId && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) {
+      else if ((k === 'delete' || k === 'backspace') && S.view === 'rack' && S.unitId && !/INPUT|TEXTAREA|SELECT/.test((DOC.activeElement || document.body).tagName)) {
         const u = C.unitById(S.p, S.unitId); if (u && !u.Locked) { e.preventDefault(); removeUnit(u.Id); }
       }
     });
     window.addEventListener('beforeunload', () => { store.set('autosave', JSON.stringify(S.p)); });
     render();
   }
-  window.addEventListener('load', init);
+  if (document.readyState === 'complete') init(); else window.addEventListener('load', init);
 })();

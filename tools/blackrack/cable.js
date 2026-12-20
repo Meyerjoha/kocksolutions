@@ -199,7 +199,7 @@
       const up = (ev) => {
         window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up);
         temp.setAttribute('d', '');
-        const target = document.elementFromPoint(ev.clientX, ev.clientY);
+        const target = (BR.DOC.elementFromPoint ? BR.DOC : document).elementFromPoint(ev.clientX, ev.clientY);
         const tk = target && target.dataset && target.dataset.port;
         if (moved && tk && tk !== dot.dataset.port) {
           const [u2, p2] = tk.split('|');

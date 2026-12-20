@@ -1,0 +1,7 @@
+// Profile rules are piecewise-linear restrictions in a transverse (Y/Z) or longitudinal (X/Z) section.
+// start/end: interval on the other horizontal axis; z0/z1: height interval.
+// min/max at each height give the permitted coordinate interval. Rules intersect, never add space.
+export function validProfile(v,r){if(!r||!['x','y'].includes(r.axis)||typeof r.name!=='string')return false;let a=r.axis==='x'?v.l:v.w,b=r.axis==='x'?v.w:v.l;return ['start','end','z0','z1','min0','max0','min1','max1'].every(k=>Number.isFinite(r[k]))&&r.start>=0&&r.start<r.end&&r.end<=b&&r.z0>=0&&r.z0<r.z1&&r.z1<=v.h&&r.min0>=0&&r.min1>=0&&r.max0<=a&&r.max1<=a&&r.min0<=r.max0&&r.min1<=r.max1;}
+export function limits(r,z){let t=(z-r.z0)/(r.z1-r.z0);return [r.min0+(r.min1-r.min0)*t,r.max0+(r.max1-r.max0)*t];}
+export function profileFits(v,b){return (v.profiles||[]).every(r=>{let other=r.axis==='x'?'y':'x',span=other==='x'?b.l:b.w,lo=Math.max(r.z0,b.z),hi=Math.min(r.z1,b.z+b.h);if(hi<=lo||b[other]>=r.end||b[other]+span<=r.start)return true;let [a,c]=limits(r,lo),[d,e]=limits(r,hi);return b[r.axis]>=Math.max(a,d)-1e-7&&b[r.axis]+(r.axis==='x'?b.l:b.w)<=Math.min(c,e)+1e-7;});}
+export function candidates(v,axis,h){let out=[0];for(let r of v.profiles||[]){if(r.axis!==axis){out.push(r.start,r.end);continue;}if(r.z0>=h)continue;let [a]=limits(r,Math.min(h,r.z1));out.push(Math.ceil(Math.max(a,r.min0)));}return out;}

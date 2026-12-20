@@ -1,0 +1,5 @@
+const CACHE='loadpilot-static-0.4.0-ks1', ASSETS=['./','./index.html','./style.css','./app.js','./engine.js','./profiles.js','./catalog.js','./mobile.js','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png','./icon-maskable.png'];
+const urls=new Set(ASSETS.map(a=>new URL(a,self.registration.scope).href));
+self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('loadpilot-static-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url);if(u.origin!==location.origin)return;if(e.request.mode==='navigate'&&u.href.startsWith(self.registration.scope)){e.respondWith(fetch(e.request).catch(()=>caches.match(new URL('./index.html',self.registration.scope).href)));return}if(!urls.has(u.href))return;e.respondWith(caches.open(CACHE).then(async c=>{const cached=await c.match(e.request);return cached||fetch(e.request)}))});
