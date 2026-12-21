@@ -11,6 +11,7 @@
   /* ---------- Hilfen ---------- */
   const $ = (sel, el = DOC) => el.querySelector(sel);
   const $$ = (sel, el = DOC) => Array.from(el.querySelectorAll(sel));
+  const r1 = (v) => Math.round(v * 10) / 10;
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   const has = C.has;
   const fmtN = (v, unit = '') => (has(v) ? C.fmt(v) + (unit ? ' ' + unit : '') : '?');
@@ -42,7 +43,7 @@
   /* ---------- Zustand ---------- */
   const S = BR.S = {
     p: C.emptyProject(), view: 'rack', rackId: null, unitId: null, libSel: null, armed: null,
-    cable: { pending: null, trace: null, signal: '', group: '' }, power: { scenario: '' }, globalLib: [], libFilter: ''
+    cable: { pending: null, trace: null, signal: '', group: '' }, power: { scenario: '' }, globalLib: [], libFilter: '', libOpen: { sample: false }, view3d: false
   };
   let undo = [], redo = [];
 
@@ -256,11 +257,20 @@
     const glob = S.globalLib.filter((d) => !inProj.has(d.Id));
     const globIds = new Set(S.globalLib.map((d) => d.Id));
     const samples = SAMPLES.sampleDevices().filter((d) => !inProj.has(d.Id) && !globIds.has(d.Id));
-    return [['Im Projekt', 'proj', S.p.Library], ['Meine Geräte', 'global', glob], ['Beispielgeräte', 'sample', samples]];
+    const common = commonDevices().filter((d) => !inProj.has(d.Id) && !globIds.has(d.Id));
+    return [['Im Projekt', 'proj', S.p.Library], ['Meine Geräte', 'global', glob], ['Gängige Geräte', 'common', common], ['Beispielgeräte (Demo)', 'sample', samples]];
   }
+  let commonCache = null;
+  const commonDevices = () => commonCache || (commonCache = window.BRDevices ? window.BRDevices.commonDevices() : []);
   function findAnyDevice(id) {
-    return S.p.Library.find((d) => d.Id === id) || S.globalLib.find((d) => d.Id === id) || SAMPLES.sampleDevices().find((d) => d.Id === id) || null;
+    return S.p.Library.find((d) => d.Id === id) || S.globalLib.find((d) => d.Id === id) || commonDevices().find((d) => d.Id === id) || SAMPLES.sampleDevices().find((d) => d.Id === id) || null;
   }
+  // kleine Frontansicht für Bibliothek und Eigenschaften
+  function thumb(d, width = 132, side = 'Front') {
+    const w = Math.min(482.6, d.Width) * MM, h = d.Units * RH;
+    return `<svg class="thumb" viewBox="-1 -1 ${r1(RW + 2)} ${r1(h + 2)}" width="${width}" height="${r1(width * (h + 2) / (RW + 2))}" aria-hidden="true">${window.BRFace.face(d, side, 0, 0, MM, h, {})}</svg>`;
+  }
+  BR.thumb = thumb;
   BR.findAnyDevice = findAnyDevice;
   function ensureInProject(p, devId) {
     let d = p.Library.find((x) => x.Id === devId);
@@ -464,48 +474,84 @@
   BR.portEditor = portEditor;
 
   /* ---------- Rack-Zeichnung (auch für den Druck) ---------- */
-  const RH = 26, RW = 300, RL = 34, RT = 8;
+  // Maßstab: 19" = 380 px, 1 HE = 44,45 mm → 35 px (echte Proportionen)
+  const RW = 380, MM = RW / 482.6, RH = 44.45 * MM, RL = 40, RT = 16;
   function rackSvg(p, r, side, o = {}) {
     const H = RH, W = RW, L = RL, T = RT;
+    const F = window.BRFace;
     const height = T * 2 + r.Units * H;
-    const width = L + W + 16;
+    const width = L + W + 22;
     const pr = !!o.print;
     const yOf = (start, units) => T + (r.Units - start - units + 1) * H;
-    let s = `<svg class="rack-svg" data-rack="${esc(r.Id)}" data-side="${side}" viewBox="0 0 ${width} ${height}" width="${width * (o.scale || 1)}" height="${height * (o.scale || 1)}" role="img" aria-label="${esc(r.Name)} ${side === 'Front' ? 'Frontansicht' : 'Rückansicht'}">`;
-    s += `<rect x="${L - 8}" y="0" width="${W + 16}" height="${height}" rx="4" fill="${pr ? '#fff' : '#0b0c0e'}" stroke="${pr ? '#555' : '#3a3e46'}"/>`;
+    let s = `<svg class="rack-svg" data-rack="${esc(r.Id)}" data-side="${side}" viewBox="0 0 ${r1(width)} ${r1(height)}" width="${r1(width * (o.scale || 1))}" height="${r1(height * (o.scale || 1))}" role="img" aria-label="${esc(r.Name)} ${side === 'Front' ? 'Frontansicht' : 'Rückansicht'}">`;
+    s += F.defs();
+    // Gehäuse, Innenraum und Profilschienen
+    s += `<rect x="${L - 12}" y="0" width="${W + 24}" height="${r1(height)}" rx="5" fill="${pr ? '#2b2d31' : '#16171a'}" stroke="#000"/>`;
+    s += `<rect x="${L - 12}" y="0" width="${W + 24}" height="${T - 3}" rx="4" fill="#24262a"/><rect x="${L - 12}" y="${r1(height - T + 3)}" width="${W + 24}" height="${T - 3}" rx="4" fill="#24262a"/>`;
+    s += `<rect x="${L}" y="${T}" width="${W}" height="${r1(r.Units * H)}" fill="url(#br-void)"/>`;
+    const rail = 15.9 * MM;
+    for (const rx of [L, L + W - rail]) {
+      s += `<rect x="${r1(rx)}" y="${T}" width="${r1(rail)}" height="${r1(r.Units * H)}" fill="url(#br-rail)"/>`;
+      for (let i = 0; i < r.Units; i++) for (const hy of [6.35, 22.25, 38.1])
+        s += `<rect x="${r1(rx + rail / 2 - 2.7)}" y="${r1(T + i * H + hy * MM - 2.7)}" width="5.4" height="5.4" rx=".6" fill="#0a0a0b"/>`;
+    }
     for (let i = 1; i <= r.Units; i++) {
       const y = T + (r.Units - i) * H;
-      s += `<rect class="slot" data-u="${i}" x="${L}" y="${y}" width="${W}" height="${H}"/>`;
-      s += `<line x1="${L}" x2="${L + W}" y1="${y + H}" y2="${y + H}" stroke="${pr ? '#ddd' : '#22252b'}"/>`;
-      s += `<text x="${L - 12}" y="${y + H / 2 + 4}" text-anchor="end" font-family="JetBrains Mono,monospace" font-size="10" fill="${pr ? '#555' : '#6e737d'}">${String(i).padStart(2, '0')}</text>`;
+      s += `<rect class="slot" data-u="${i}" x="${L}" y="${r1(y)}" width="${W}" height="${r1(H)}"/>`;
+      s += `<line x1="${L - 12}" x2="${L - 4}" y1="${r1(y + H)}" y2="${r1(y + H)}" stroke="#3a3d43"/>`;
+      s += `<text x="${L - 16}" y="${r1(y + H / 2 + 4)}" text-anchor="end" font-family="JetBrains Mono,monospace" font-size="10" fill="${pr ? '#555' : '#7d828c'}">${String(i).padStart(2, '0')}</text>`;
     }
     // Geräte der Gegenseite als Umriss (Tiefe)
     for (const u of r.Devices.filter((x) => x.Side !== side)) {
       const d = C.get(p, u);
       const y = yOf(u.Start, d.Units);
-      s += `<rect x="${L + 3}" y="${y + 2}" width="${W - 6}" height="${d.Units * H - 4}" rx="3" fill="none" stroke="${pr ? '#bbb' : '#3b3f47'}" stroke-dasharray="4 4" pointer-events="none"/>`;
+      s += `<rect x="${r1(L + rail + 2)}" y="${r1(y + 3)}" width="${r1(W - 2 * rail - 4)}" height="${r1(d.Units * H - 6)}" rx="2" fill="#000" fill-opacity=".25" stroke="#4a4e56" stroke-dasharray="4 4" pointer-events="none"><title>${esc(d.Model)} (andere Seite)</title></rect>`;
     }
     for (const u of r.Devices.filter((x) => x.Side === side)) {
       const d = C.get(p, u);
       const y = yOf(u.Start, d.Units);
-      const h = d.Units * H - 2;
+      const h = d.Units * H - 1.2;
+      const w = Math.min(482.6, d.Width) * MM;
       const bad = C.canPlace(p, r, d, u.Start, u.Side, u.Id);
       const img = side === 'Front' ? d.Front : d.Rear;
-      s += `<g class="unit${u.Locked ? ' locked' : ''}${o.sel === u.Id ? ' sel' : ''}${bad ? ' bad' : ''}" data-unit="${esc(u.Id)}" transform="translate(0 ${y + 1})" tabindex="${pr ? -1 : 0}" role="button" aria-label="${esc(d.Model)} U${u.Start}">`;
-      s += `<rect class="body" x="${L + 1}" y="0" width="${W - 2}" height="${h}" rx="3" fill="${pr ? '#f3f3f3' : catColor(d.Category)}" stroke="${pr ? '#333' : '#000'}" stroke-width="1"/>`;
-      if (img) s += `<image href="${imgSrc(img)}" x="${L + 1}" y="0" width="${W - 2}" height="${h}" preserveAspectRatio="none" opacity="${pr ? 1 : 0.7}"/>`;
-      s += `<rect x="${L + 1}" y="0" width="8" height="${h}" fill="${pr ? '#999' : 'rgba(0,0,0,.35)'}"/>`;
-      const tx = L + 16, ty = Math.min(h / 2 + 4, 17);
-      s += `<text x="${tx}" y="${ty}" font-family="Inter,sans-serif" font-size="12" font-weight="600" fill="${pr ? '#000' : '#fff'}" ${img ? 'paint-order="stroke" stroke="#000" stroke-width="3"' : ''}>${u.Locked ? '🔒 ' : ''}${esc(d.Model)}</text>`;
-      if (d.Units > 1) s += `<text x="${tx}" y="${ty + 15}" font-family="JetBrains Mono,monospace" font-size="10" fill="${pr ? '#333' : '#d5d7dc'}" ${img ? 'paint-order="stroke" stroke="#000" stroke-width="3"' : ''}>${esc(d.Manufacturer)} · ${d.Units} HE</text>`;
-      for (const pt of d.Ports.filter((x) => x.Side === side && has(x.X))) {
-        s += `<circle cx="${L + 1 + pt.X * (W - 2)}" cy="${pt.Y * h}" r="3.5" fill="${sigColor(pt.Signal)}" stroke="#000"><title>${esc(pt.Name)} · ${esc(pt.Connector)} · ${esc(pt.Signal)}</title></circle>`;
+      s += `<g class="unit${u.Locked ? ' locked' : ''}${o.sel === u.Id ? ' sel' : ''}${bad ? ' bad' : ''}" data-unit="${esc(u.Id)}" transform="translate(0 ${r1(y + 0.6)})" tabindex="${pr ? -1 : 0}" role="button" aria-label="${esc(d.Model)} U${u.Start}">`;
+      if (w < W - 1) s += `<rect x="${L}" y="${r1(h - 4)}" width="${W}" height="4" fill="url(#br-metal-v)" opacity=".8"/>`;
+      if (img) {
+        s += `<rect x="${L}" y="0" width="${r1(w)}" height="${r1(h)}" rx="2" fill="#111"/><image href="${imgSrc(img)}" x="${L}" y="0" width="${r1(w)}" height="${r1(h)}" preserveAspectRatio="none"/>`;
+        for (const pt of d.Ports.filter((x) => x.Side === side && has(x.X))) s += `<circle cx="${r1(L + pt.X * w)}" cy="${r1(pt.Y * h)}" r="3.5" fill="${sigColor(pt.Signal)}" stroke="#000"><title>${esc(pt.Name)}</title></circle>`;
+      } else {
+        s += F.face(d, side, L, 0, MM, h, {});
       }
+      if (u.Locked) s += `<text x="${r1(L + w - 22)}" y="13" font-size="11">🔒</text>`;
+      s += `<rect class="body" x="${L}" y="0" width="${r1(w)}" height="${r1(h)}" rx="2" fill="transparent"/>`;
       s += `<title>${esc(d.Manufacturer + ' ' + d.Model)} · U${u.Start} · ${d.Units} HE${bad ? ' · ' + C.errText(bad) : ''}</title></g>`;
     }
     return s + '</svg>';
   }
   BR.rackSvg = rackSvg;
+
+  // 3D-Ansicht: Seitenwand und Deckel des Racks mit den Gerätekörpern (Tiefe maßstäblich)
+  function sidePanels(p, r, side) {
+    const depth = r.Depth * MM, height = RT * 2 + r.Units * RH;
+    const yOf = (start, units) => RT + (r.Units - start - units + 1) * RH;
+    let sp = `<svg class="side-panel ${side === 'Front' ? 'right' : 'left'}" width="${r1(depth)}" height="${r1(height)}" viewBox="0 0 ${r1(depth)} ${r1(height)}" style="${side === 'Front' ? `left:${RL + RW + 12}px` : `left:${r1(RL - 12 - depth)}px`}" aria-hidden="true">`;
+    sp += `<rect width="${r1(depth)}" height="${r1(height)}" fill="#1b1c20"/><rect width="${r1(depth)}" height="${r1(height)}" fill="url(#br-sheen)"/>`;
+    for (const u of r.Devices) {
+      const d = C.get(p, u);
+      const dd = has(d.Depth) ? Math.min(d.Depth, r.Depth) * MM : depth * 0.3;
+      const y = yOf(u.Start, d.Units);
+      // Blick von vorn auf die rechte Wand: x=0 ist vorn. Von hinten auf die linke Wand: x=depth ist hinten.
+      const fromFront = side === 'Front' ? u.Side === 'Front' : u.Side === 'Rear';
+      const x = fromFront ? 0 : depth - dd;
+      sp += `<rect x="${r1(x)}" y="${r1(y + 1)}" width="${r1(dd)}" height="${r1(d.Units * RH - 2)}" rx="2" fill="${BR.catColor(d.Category)}" stroke="#000" ${has(d.Depth) ? '' : 'stroke-dasharray="4 3" fill-opacity=".5"'} opacity=".9"><title>${esc(d.Model)}: ${has(d.Depth) ? d.Depth + ' mm tief' : 'Tiefe unbekannt'}</title></rect>`;
+    }
+    for (let i = 0; i <= 4; i++) sp += `<line x1="${r1(depth * i / 4)}" x2="${r1(depth * i / 4)}" y1="0" y2="${r1(height)}" stroke="#fff" stroke-opacity=".05"/>`;
+    sp += '</svg>';
+    const tw = RW + 24;
+    let top = `<svg class="top-panel" width="${tw}" height="${r1(depth)}" viewBox="0 0 ${tw} ${r1(depth)}" style="left:${RL - 12}px" aria-hidden="true"><rect width="${tw}" height="${r1(depth)}" fill="#26282d"/>`;
+    for (let i = 0; i < 6; i++) top += `<rect x="${r1(tw * 0.15 + i * tw * 0.12)}" y="${r1(depth * 0.2)}" width="${r1(tw * 0.06)}" height="${r1(depth * 0.6)}" rx="3" fill="#121316"/>`;
+    return sp + top + '</svg>';
+  }
 
   /* ---------- Rack-Ansicht ---------- */
   BR.views.rack = function renderRack(root) {
@@ -514,14 +560,21 @@
     const u = S.unitId ? C.unitById(p, S.unitId) : null;
     const libSel = S.libSel ? findAnyDevice(S.libSel) : null;
     const q = S.libFilter.toLowerCase();
+    const libItem = (d) => `
+        <button type="button" class="item lib${S.libSel === d.Id ? ' sel' : ''}" draggable="true" data-lib="${esc(d.Id)}" title="Auf ein Rack ziehen oder auswählen">
+          ${thumb(d, 92)}
+          <span class="grow"><span class="t">${esc(d.Model)}</span><span class="s">${esc(d.Manufacturer)} · ${d.Units} HE${d.Category ? ' · ' + esc(d.Category) : ''}</span></span>
+        </button>`;
     const libHtml = libraryEntries().map(([title, src, list]) => {
       const items = list.filter((d) => !q || (d.Manufacturer + ' ' + d.Model + ' ' + d.Category).toLowerCase().includes(q));
       if (!items.length) return '';
-      return `<div class="group-title">${esc(title)}</div><div class="list">${items.map((d) => `
-        <button type="button" class="item${S.libSel === d.Id ? ' sel' : ''}" draggable="true" data-lib="${esc(d.Id)}" title="Auf ein Rack ziehen oder auswählen">
-          <span class="swatch" style="background:${catColor(d.Category)}"></span>
-          <span class="grow"><span class="t">${esc(d.Model)}</span><span class="s">${esc(d.Manufacturer)} · ${d.Units} HE${d.Category ? ' · ' + esc(d.Category) : ''}</span></span>
-        </button>`).join('')}</div>`;
+      const open = q || S.libOpen[src] !== false;
+      let body;
+      if (src === 'common') {
+        const cats = [...new Set(items.map((d) => d.Category))];
+        body = cats.map((c) => `<div class="cat-title">${esc(c)}</div><div class="list">${items.filter((d) => d.Category === c).map(libItem).join('')}</div>`).join('');
+      } else body = `<div class="list">${items.map(libItem).join('')}</div>`;
+      return `<details class="lib-group" data-group="${src}" ${open ? 'open' : ''}><summary class="group-title">${esc(title)} <span class="chip">${items.length}</span></summary>${body}</details>`;
     }).join('');
     const sum = C.rackSummary(p, r);
     const rackChecks = C.checks(p).filter((c) => c.text.startsWith(r.Name + ' /'));
@@ -532,6 +585,7 @@
       const cables = p.Cables.filter((c) => c.A === u.Id || c.B === u.Id).length;
       props = `<div class="block">
           <div class="label">Eigenschaften</div>
+          <div class="thumbs">${thumb(d, 270, 'Front')}${thumb(d, 270, 'Rear')}</div>
           <h3>${esc(d.Model)}</h3>
           <div class="row"><span class="chip acc">U${u.Start} · ${sideDe(u.Side)}</span>${u.Locked ? '<span class="chip">gesperrt</span>' : ''}<span class="chip">${esc(d.Category || 'ohne Kategorie')}</span></div>
           <div class="kv">
@@ -612,9 +666,13 @@
           <div class="row"><button type="button" data-a="editRack">Rack bearbeiten</button><button type="button" class="danger" data-a="delRack" ${p.Racks.length < 2 ? 'disabled' : ''}>Rack löschen</button></div>
         </div>
         ${S.armed ? `<div class="arm-note" style="margin-bottom:12px"><span>„${esc(findAnyDevice(S.armed).Model)}“: auf die oberste gewünschte HE klicken (Front oder Rück).</span><button type="button" class="small" data-a="disarm">Abbrechen</button></div>` : ''}
-        <div class="racks">
-          <div class="face"><h3>FRONT</h3>${rackSvg(p, r, 'Front', { sel: S.unitId })}</div>
-          <div class="face"><h3>RÜCKSEITE</h3>${rackSvg(p, r, 'Rear', { sel: S.unitId })}</div>
+        <div class="view-switch" role="group" aria-label="Darstellung">
+          <button type="button" data-a="v2d" aria-pressed="${!S.view3d}">Frontal</button><button type="button" data-a="v3d" aria-pressed="${S.view3d}">3D</button>
+          ${S.view3d ? '<span class="hint">In 3D: Gerät anklicken zum Auswählen, verschieben in der frontalen Ansicht.</span>' : ''}
+        </div>
+        <div class="racks${S.view3d ? ' is3d' : ''}">
+          <div class="face"><h3>FRONT</h3><div class="stage"><div class="rack3d front">${rackSvg(p, r, 'Front', { sel: S.unitId })}${S.view3d ? sidePanels(p, r, 'Front') : ''}</div></div></div>
+          <div class="face"><h3>RÜCKSEITE</h3><div class="stage"><div class="rack3d rear">${rackSvg(p, r, 'Rear', { sel: S.unitId })}${S.view3d ? sidePanels(p, r, 'Rear') : ''}</div></div></div>
         </div>
       </section>
       <aside class="side right">${props}</aside>
@@ -643,6 +701,9 @@
     on('libDel', () => deleteDevice(S.libSel));
     on('libImport', async () => { const f = await pickFile('.racklibrary,.json'); if (!f) return; try { importLibrary(JSON.parse(await f.text())); } catch (e) { toast(e.message, true); } });
     on('libExport', exportLibrary);
+    on('v2d', () => { S.view3d = false; render(); });
+    on('v3d', () => { S.view3d = true; render(); });
+    $$('details.lib-group', root).forEach((el) => el.addEventListener('toggle', () => { S.libOpen[el.dataset.group] = el.open; }));
     const u = S.unitId ? C.unitById(p, S.unitId) : null;
     if (u) {
       on('move', () => moveUnit(u.Id));
@@ -701,6 +762,7 @@
       g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); S.unitId = unitId; render(); } });
       g.addEventListener('pointerdown', (e) => {
         if (e.button !== 0) return;
+        if (S.view3d) { S.unitId = unitId; render(); return; }
         e.preventDefault();
         const u = C.unitById(S.p, unitId);
         const d = C.get(S.p, u);
@@ -838,6 +900,7 @@
   BR.render = render;
 
   async function init() {
+    const defsEl = $("#brDefs"); if (defsEl && window.BRFace) defsEl.innerHTML = window.BRFace.defs();
     await store.open();
     try { const lib = await store.get('library'); if (lib) S.globalLib = C.normalizeLibrary(JSON.parse(lib)); } catch (e) { S.globalLib = []; }
     let restored = false;

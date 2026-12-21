@@ -187,3 +187,38 @@ dialog.br-dialog::backdrop{background:rgba(0,0,0,.6)}
   .br-top{padding:8px 10px}.br-tabs{padding:0 6px}.center{padding:10px}
   .racks{gap:14px}
 }
+
+/* Realistische Geräte, Bibliothek mit Vorschaubildern, 3D-Ansicht */
+.rack-svg .unit rect.body{stroke:transparent;stroke-width:2.5}
+.rack-svg .unit.sel rect.body{stroke:var(--accent)}
+.rack-svg .unit.bad rect.body{stroke:var(--err)}
+.rack-svg .unit:hover rect.body{stroke:rgba(242,169,59,.55)}
+.item.lib{padding:5px 7px}
+.item.lib .thumb{flex:none;border-radius:2px}
+.lib-group{border-top:1px solid var(--line);padding-top:6px}
+.lib-group summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--text);font-weight:600;padding:2px 0 6px}
+.lib-group summary::-webkit-details-marker{display:none}
+.lib-group summary::before{content:"▸";color:var(--accent);margin-right:6px}
+.lib-group[open] summary::before{content:"▾"}
+.lib-group summary .chip{margin-left:auto}
+.cat-title{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:8px 0 3px}
+.thumbs{display:flex;flex-direction:column;gap:6px;background:#0b0c0e;border:1px solid var(--line);border-radius:6px;padding:8px}
+.thumbs .thumb{width:100%;height:auto}
+.view-switch{display:flex;gap:0;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.view-switch button{border-radius:0}
+.view-switch button:first-child{border-radius:5px 0 0 5px}
+.view-switch button:nth-child(2){border-radius:0 5px 5px 0;margin-left:-1px}
+.view-switch button[aria-pressed=true]{background:var(--accent-soft);color:var(--accent);border-color:var(--accent-dim)}
+.view-switch .hint{margin-left:12px}
+.stage{position:relative}
+.rack3d{position:relative;display:inline-block}
+.rack3d .side-panel,.rack3d .top-panel{position:absolute;top:0;pointer-events:auto}
+.racks.is3d{gap:70px;padding:30px 60px 40px}
+.racks.is3d .stage{perspective:2600px;perspective-origin:50% -10%;padding:40px 60px 60px}
+.racks.is3d .rack3d{transform-style:preserve-3d;transition:transform .45s ease}
+.racks.is3d .rack3d.front{transform:rotateY(-24deg) rotateX(5deg)}
+.racks.is3d .rack3d.rear{transform:rotateY(24deg) rotateX(5deg)}
+.racks.is3d .side-panel.right{transform-origin:left center;transform:rotateY(90deg)}
+.racks.is3d .side-panel.left{transform-origin:right center;transform:rotateY(-90deg)}
+.racks.is3d .top-panel{transform-origin:top center;transform:rotateX(-90deg)}
+@media (prefers-reduced-motion:reduce){.racks.is3d .rack3d{transition:none}}

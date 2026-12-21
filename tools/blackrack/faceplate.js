@@ -1,0 +1,323 @@
+/* BlackRack Web – realistische Gerätefronten und -rückseiten als SVG.
+   Gezeichnet aus den Gerätedaten: Hersteller, Kategorie, Höhe, Breite und Anschlüsse.
+   Keine Fotos oder Logos der Hersteller, nur eine stilisierte Nachbildung im Maßstab. */
+(function (root) {
+  'use strict';
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  const r1 = (v) => Math.round(v * 10) / 10;
+
+  // Stil je Hersteller: Frontfarbe, Schriftfarbe, Akzent. Unbekannte Hersteller bekommen einen neutralen Look.
+  const BRANDS = [
+    [/yamaha/i, { face: '#202226', text: '#f2f2f2', accent: '#e6e6e6', label: 'YAMAHA' }],
+    [/d&b/i, { face: '#2b2c2e', text: '#f4f4f4', accent: '#d7d7d7', label: 'd&b' }],
+    [/l-acoustics/i, { face: '#141416', text: '#ffffff', accent: '#e43d30', label: 'L-ACOUSTICS' }],
+    [/sennheiser/i, { face: '#9ea3a8', text: '#1b1c1e', accent: '#0a5ea8', label: 'SENNHEISER' }],
+    [/shure/i, { face: '#1b1d20', text: '#ffffff', accent: '#c9c9c9', label: 'SHURE' }],
+    [/allen/i, { face: '#1c1d20', text: '#e9e9e9', accent: '#e33b2f', label: 'ALLEN&HEATH' }],
+    [/behringer/i, { face: '#2a2c30', text: '#f0f0f0', accent: '#f0b429', label: 'behringer' }],
+    [/midas/i, { face: '#1f2024', text: '#f0f0f0', accent: '#8f6bd8', label: 'MIDAS' }],
+    [/powersoft/i, { face: '#1a1b1e', text: '#f0f0f0', accent: '#e8792b', label: 'POWERSOFT' }],
+    [/luminex/i, { face: '#1d1e21', text: '#ffffff', accent: '#f39200', label: 'LUMINEX' }],
+    [/netgear/i, { face: '#24272c', text: '#e8eaed', accent: '#6fa8ff', label: 'NETGEAR' }],
+    [/ma lighting/i, { face: '#1a1b1d', text: '#f3f3f3', accent: '#f6c500', label: 'MA' }],
+    [/blackmagic/i, { face: '#2a2b2e', text: '#f3f3f3', accent: '#ff7a00', label: 'Blackmagicdesign' }],
+    [/kock/i, { face: '#1e2024', text: '#f4f3f0', accent: '#f2a93b', label: 'KOCK' }]
+  ];
+  function brand(d) {
+    for (const [re, b] of BRANDS) if (re.test(d.Manufacturer || '')) return b;
+    return { face: '#26292e', text: '#eceef1', accent: '#f2a93b', label: /^allgemein$/i.test(d.Manufacturer || '') ? '' : (d.Manufacturer || '').toUpperCase() };
+  }
+  function shade(hex, amt) {
+    const n = parseInt(hex.slice(1), 16);
+    const c = [n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.max(0, Math.min(255, Math.round(v + amt))));
+    return '#' + c.map((v) => v.toString(16).padStart(2, '0')).join('');
+  }
+  const light = (hex) => { const n = parseInt(hex.slice(1), 16); return ((n >> 16) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11) > 128; };
+
+  /* ---------- gemeinsame Verläufe ---------- */
+  function defs() {
+    return `<defs>
+      <linearGradient id="br-metal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6d7178"/><stop offset=".45" stop-color="#c9cdd3"/><stop offset=".55" stop-color="#e3e6ea"/><stop offset="1" stop-color="#7a7e85"/></linearGradient>
+      <linearGradient id="br-metal-v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e5e8ec"/><stop offset=".5" stop-color="#a9adb4"/><stop offset="1" stop-color="#6b6f76"/></linearGradient>
+      <radialGradient id="br-screw" cx=".35" cy=".35" r=".75"><stop offset="0" stop-color="#f4f5f7"/><stop offset=".55" stop-color="#a3a7ad"/><stop offset="1" stop-color="#4a4d52"/></radialGradient>
+      <radialGradient id="br-hole" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#050505"/><stop offset=".8" stop-color="#151515"/><stop offset="1" stop-color="#2c2c2c"/></radialGradient>
+      <linearGradient id="br-sheen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".12" stop-color="#fff" stop-opacity=".05"/><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient>
+      <linearGradient id="br-lcd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d2a3d"/><stop offset="1" stop-color="#06131c"/></linearGradient>
+      <linearGradient id="br-lcd-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2408"/><stop offset="1" stop-color="#140b02"/></linearGradient>
+      <linearGradient id="br-rail" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3b3f45"/><stop offset=".5" stop-color="#7d828a"/><stop offset="1" stop-color="#3b3f45"/></linearGradient>
+      <linearGradient id="br-void" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#050506"/><stop offset=".5" stop-color="#0e0f11"/><stop offset="1" stop-color="#050506"/></linearGradient>
+      <filter id="br-shadow" x="-5%" y="-10%" width="110%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="1.6" flood-color="#000" flood-opacity=".7"/></filter>
+      <filter id="br-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.2"/></filter>
+    </defs>`;
+  }
+
+  /* ---------- Stecker ---------- */
+  // Größe in mm (Breite, Höhe) inkl. Rand
+  function connSize(c) {
+    const k = String(c || '').toLowerCase();
+    if (k.includes('nl8') || k.includes('ca-com')) return [34, 34];
+    if (k.includes('speakon') || k.includes('nl4')) return [30, 30];
+    if (k.includes('powercon')) return [32, 32];
+    if (k.includes('xlr')) return [25, 25];
+    if (k.includes('rj45') || k.includes('ethercon')) return [25, 25];
+    if (k.includes('bnc')) return [13, 13];
+    if (k.includes('klinke') || k.includes('jack')) return [14, 14];
+    if (k.includes('iec')) return [30, 22];
+    if (k.includes('sfp')) return [16, 11];
+    if (k.includes('usb')) return [16, 10];
+    if (k.includes('toslink')) return [12, 12];
+    if (k.includes('schuko')) return [40, 40];
+    return [18, 14];
+  }
+
+  function connector(port, cx, cy, s, light) {
+    const k = String(port.Connector || '').toLowerCase();
+    const t = `<title>${esc(port.Name)} · ${esc(port.Connector)} · ${esc(port.Signal)} · ${esc(port.Direction)}</title>`;
+    const g = (body) => `<g class="conn" data-port="${esc(port.Id)}" transform="translate(${r1(cx)} ${r1(cy)}) scale(${r1(s * 100) / 100})">${body}${t}</g>`;
+    const ring = light ? '#5b5f66' : '#0b0b0c';
+    if (k.includes('xlr')) {
+      const pins = k.includes('5') ? 5 : 3;
+      const male = port.Gender === 'Male' || (port.Gender !== 'Female' && port.Direction === 'OUT');
+      let s2 = `<circle r="11.5" fill="${ring}"/><circle r="10.4" fill="url(#br-metal-v)"/><circle r="9" fill="url(#br-hole)"/>`;
+      const pos = pins === 3 ? [[-3.6, -2.2], [3.6, -2.2], [0, 3.8]] : [[-4.2, -1.2], [4.2, -1.2], [-2.6, 3.6], [2.6, 3.6], [0, -4.4]];
+      for (const [x, y] of pos) s2 += male ? `<circle cx="${x}" cy="${y}" r="1.1" fill="#d8d8d8"/>` : `<circle cx="${x}" cy="${y}" r="1.25" fill="#000" stroke="#3a3a3a" stroke-width=".5"/>`;
+      if (!male) s2 += `<rect x="-2.4" y="-14" width="4.8" height="3" rx="1" fill="url(#br-metal-v)"/>`;
+      else s2 += `<rect x="-1.8" y="-9.4" width="3.6" height="2" fill="#000"/>`;
+      return g(s2);
+    }
+    if (k.includes('rj45') || k.includes('ethercon')) {
+      return g(`<circle r="11.5" fill="${ring}"/><circle r="10.4" fill="url(#br-metal-v)"/><circle r="9" fill="#1a1a1b"/>
+        <rect x="-5.5" y="-4" width="11" height="8.5" rx=".8" fill="#020202" stroke="#3b3b3b" stroke-width=".6"/><rect x="-2" y="4" width="4" height="1.8" fill="#020202"/>
+        <circle cx="-7.5" cy="-7.5" r="1.3" fill="#4cff7a" opacity=".9"/><circle cx="7.5" cy="-7.5" r="1.3" fill="#ffb020" opacity=".7"/>`);
+    }
+    if (k.includes('nl8') || k.includes('ca-com') || k.includes('speakon') || k.includes('nl4')) {
+      const r = k.includes('nl8') || k.includes('ca-com') ? 15 : 13;
+      return g(`<circle r="${r + 1}" fill="${ring}"/><circle r="${r}" fill="#2d2f33"/><circle r="${r - 3.2}" fill="#111"/>
+        <rect x="-1.4" y="${-r + 1}" width="2.8" height="4" fill="#111"/><circle r="${r - 7}" fill="#2a2a2a" stroke="#000" stroke-width=".8"/>
+        <path d="M${-r + 4} 0 A${r - 4} ${r - 4} 0 0 1 ${r - 4} 0" stroke="#4b4e54" stroke-width="1.2" fill="none"/>`);
+    }
+    if (k.includes('powercon')) {
+      const out = port.Direction === 'OUT';
+      const col = k.includes('true1') ? (out ? '#8e9399' : '#1c1d1f') : out ? '#b4b8bd' : '#1f56a8';
+      return g(`<circle r="14.5" fill="${ring}"/><circle r="13.5" fill="${col}"/><circle r="9.5" fill="#0c0c0c"/>
+        <rect x="-1.6" y="-9.8" width="3.2" height="4" fill="${col}"/><circle r="3" fill="#2b2b2b"/><path d="M-8 9 L-11 12" stroke="#000" stroke-width="1.5"/>`);
+    }
+    if (k.includes('bnc')) {
+      return g(`<circle r="6" fill="url(#br-metal-v)" stroke="#2a2a2a" stroke-width=".5"/><circle r="4.2" fill="#d9dbde"/><circle r="3.1" fill="#ffffff" stroke="#888" stroke-width=".4"/><circle r="1" fill="#b38b2e"/>
+        <rect x="5.4" y="-.8" width="1.8" height="1.6" fill="#9ea2a8"/><rect x="-7.2" y="-.8" width="1.8" height="1.6" fill="#9ea2a8"/>`);
+    }
+    if (k.includes('klinke') || k.includes('jack')) {
+      return g(`<polygon points="-6,-3.5 -6,3.5 0,7 6,3.5 6,-3.5 0,-7" fill="url(#br-metal-v)" stroke="#333" stroke-width=".4"/><circle r="3.6" fill="#050505"/>`);
+    }
+    if (k.includes('iec')) {
+      return g(`<rect x="-13" y="-9.5" width="26" height="19" rx="2" fill="#0c0c0d" stroke="${ring}"/><polygon points="-10,-6 10,-6 10,2 6,6 -6,6 -10,2" fill="#1d1e20" stroke="#000"/>
+        <rect x="-6.5" y="-2" width="1.6" height="4.5" fill="#bcbcbc"/><rect x="-.8" y="-2" width="1.6" height="4.5" fill="#bcbcbc"/><rect x="4.9" y="-2" width="1.6" height="4.5" fill="#bcbcbc"/>`);
+    }
+    if (k.includes('sfp')) return g(`<rect x="-7.5" y="-5" width="15" height="10" fill="url(#br-metal-v)"/><rect x="-6" y="-3.6" width="12" height="7.2" fill="#050505"/><circle cx="5" cy="-6.2" r="1" fill="#4cff7a"/>`);
+    if (k.includes('usb')) return g(k.includes('b') && !k.includes('usb-a') ? `<rect x="-5" y="-4.5" width="10" height="9" rx="1" fill="url(#br-metal-v)"/><rect x="-3.4" y="-3" width="6.8" height="6" fill="#0b0b0b"/><rect x="-2" y="-1.2" width="4" height="2.6" fill="#e9e9e9"/>`
+      : `<rect x="-7" y="-3" width="14" height="6" rx=".6" fill="url(#br-metal-v)"/><rect x="-5.8" y="-1.9" width="11.6" height="3.8" fill="#0b0b0b"/><rect x="-5.8" y="-1.9" width="11.6" height="1.6" fill="#1f5fd1"/>`);
+    if (k.includes('toslink')) return g(`<rect x="-5.5" y="-5.5" width="11" height="11" rx="1" fill="#141414" stroke="#333"/><rect x="-3.6" y="-3.6" width="7.2" height="7.2" fill="#000"/><circle r="1.4" fill="#d12626" opacity=".8"/>`);
+    if (k.includes('schuko')) return g(`<circle r="18" fill="#d8d8d2"/><circle r="15" fill="#c9c9c2" stroke="#9c9c94"/><circle cx="-5" r="2.2" fill="#2a2a2a"/><circle cx="5" r="2.2" fill="#2a2a2a"/><rect x="-1.5" y="-15" width="3" height="4" fill="#9a9a9a"/><rect x="-1.5" y="11" width="3" height="4" fill="#9a9a9a"/>`);
+    return g(`<rect x="-8" y="-6" width="16" height="12" rx="2" fill="#151515" stroke="#444"/><text y="2.5" text-anchor="middle" font-size="6" fill="#bbb" font-family="JetBrains Mono,monospace">${esc(String(port.Connector || '?').slice(0, 4))}</text>`);
+  }
+
+  // Anschlüsse in Reihen in einen Bereich packen; schrumpft bei Bedarf.
+  function packPorts(ports, x0, y0, w, h, s, lightFace) {
+    if (!ports.length || w < 10 || h < 10) return { svg: '', used: 0 };
+    const sizes = ports.map((p) => connSize(p.Connector).map((v) => v * s));
+    let f = 1, rows;
+    for (let tries = 0; tries < 14; tries++) {
+      rows = [];
+      let row = { items: [], w: 0, h: 0 };
+      for (let i = 0; i < ports.length; i++) {
+        const [cw, ch] = sizes[i].map((v) => v * f);
+        if (row.items.length && row.w + cw > w) { rows.push(row); row = { items: [], w: 0, h: 0 }; }
+        row.items.push(i); row.w += cw; row.h = Math.max(row.h, ch);
+      }
+      rows.push(row);
+      const total = rows.reduce((a, r) => a + r.h, 0);
+      if (total <= h || f < 0.42) break;
+      f *= 0.9;
+    }
+    let out = '', y = y0, used = 0;
+    const total = rows.reduce((a, r) => a + r.h, 0);
+    y += Math.max(0, (h - total) / 2);
+    for (const row of rows) {
+      if (y + row.h > y0 + h + 0.5) break;
+      let x = x0 + (w - row.w) / 2;
+      for (const i of row.items) {
+        const [cw] = sizes[i].map((v) => v * f);
+        out += connector(ports[i], x + cw / 2, y + row.h / 2, s * f * 0.92, lightFace);
+        x += cw; used++;
+      }
+      y += row.h;
+    }
+    if (used < ports.length) out += `<text x="${r1(x0 + w - 2)}" y="${r1(y0 + h - 2)}" text-anchor="end" font-size="${r1(Math.max(7, 8 * s * 1.2))}" fill="#f2a93b" font-family="JetBrains Mono,monospace">+${ports.length - used}</text>`;
+    return { svg: out, used };
+  }
+
+  function vents(x, y, w, h, s, color) {
+    if (w < 8 || h < 6) return '';
+    const pitch = 4.5 * s, slot = 2.2 * s;
+    const rows = Math.max(1, Math.floor((h - 4 * s) / pitch));
+    const sx = Math.max(10 * s, Math.min(32 * s, w / 6)), gap = 3 * s;
+    const cols = Math.max(1, Math.floor((w + gap) / (sx + gap)));
+    const ox = x + (w - (cols * (sx + gap) - gap)) / 2, oy = y + (h - rows * pitch) / 2 + (pitch - slot) / 2;
+    let o = '';
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++)
+      o += `<rect x="${r1(ox + c * (sx + gap))}" y="${r1(oy + r * pitch)}" width="${r1(sx)}" height="${r1(slot)}" rx="${r1(slot / 2)}" fill="${color}"/>`;
+    return o;
+  }
+
+  function lcd(x, y, w, h, s, lines, amber) {
+    const maxLen = Math.max(...lines.map((t) => t.length), 1);
+    const fs = Math.max(3.5, Math.min(h / (lines.length + 0.8), 9 * s * 1.3, (w - 5) / (maxLen * 0.62)));
+    let o = `<rect x="${r1(x - 1)}" y="${r1(y - 1)}" width="${r1(w + 2)}" height="${r1(h + 2)}" rx="1.5" fill="#050505"/>
+      <rect x="${r1(x)}" y="${r1(y)}" width="${r1(w)}" height="${r1(h)}" rx="1" fill="url(#${amber ? 'br-lcd-amber' : 'br-lcd'})"/>`;
+    const col = amber ? '#ffb347' : '#7fd3ff';
+    lines.forEach((t, i) => { o += `<text x="${r1(x + 3)}" y="${r1(y + (i + 1) * (h / (lines.length + 0.4)))}" font-size="${r1(fs)}" fill="${col}" font-family="JetBrains Mono,monospace">${esc(t)}</text>`; });
+    return o + `<rect x="${r1(x)}" y="${r1(y)}" width="${r1(w)}" height="${r1(h * 0.45)}" rx="1" fill="#fff" opacity=".05"/>`;
+  }
+  const knob = (cx, cy, r) => `<circle cx="${r1(cx)}" cy="${r1(cy + 1)}" r="${r1(r)}" fill="#000" opacity=".5"/><circle cx="${r1(cx)}" cy="${r1(cy)}" r="${r1(r)}" fill="url(#br-screw)"/><circle cx="${r1(cx)}" cy="${r1(cy)}" r="${r1(r * 0.62)}" fill="#25272b"/><line x1="${r1(cx)}" y1="${r1(cy - r * 0.6)}" x2="${r1(cx)}" y2="${r1(cy - r * 0.2)}" stroke="#ddd" stroke-width="1"/>`;
+  const led = (cx, cy, r, col) => `<circle cx="${r1(cx)}" cy="${r1(cy)}" r="${r1(r * 2.2)}" fill="${col}" opacity=".25" filter="url(#br-glow)"/><circle cx="${r1(cx)}" cy="${r1(cy)}" r="${r1(r)}" fill="${col}"/>`;
+
+  /* ---------- Hauptfunktion ---------- */
+  // d: Gerät, side: 'Front'|'Rear', x/y: linke obere Ecke der 19"-Hüllkurve, s: px pro mm, h: Höhe in px
+  function face(d, side, x, y, s, h, opts = {}) {
+    const b = brand(d);
+    const rear = side !== 'Front';
+    const faceCol = rear ? shade(b.face, light(b.face) ? -55 : -6) : b.face;
+    const isLight = light(faceCol);
+    const txt = rear ? (isLight ? '#1d1e20' : '#c8cbd0') : b.text;
+    const full = d.Width >= 470;
+    const W = Math.min(482.6, d.Width) * s;
+    const ear = full ? 15.9 * s : 0;
+    const cat = String(d.Category || '').toLowerCase();
+    const model = String(d.Model || '').toLowerCase();
+    const ports = (d.Ports || []).filter((p) => p.Side === side);
+    let o = `<g filter="url(#br-shadow)">`;
+    // Grundplatte
+    o += `<rect x="${r1(x)}" y="${r1(y)}" width="${r1(W)}" height="${r1(h)}" rx="${r1(1.5 * s + 0.5)}" fill="${faceCol}"/>`;
+    o += `<rect x="${r1(x)}" y="${r1(y)}" width="${r1(W)}" height="${r1(h)}" rx="${r1(1.5 * s + 0.5)}" fill="url(#br-sheen)"/>`;
+    o += `<rect x="${r1(x + 0.5)}" y="${r1(y + 0.5)}" width="${r1(W - 1)}" height="${r1(h - 1)}" rx="${r1(1.5 * s)}" fill="none" stroke="${isLight ? '#ffffff' : '#ffffff'}" stroke-opacity=".12"/>`;
+    o += '</g>';
+    // Rackwinkel mit Schrauben
+    if (full) {
+      const units = Math.max(1, Math.round(h / (44.45 * s)));
+      for (const ex of [x, x + W - ear]) {
+        o += `<rect x="${r1(ex)}" y="${r1(y)}" width="${r1(ear)}" height="${r1(h)}" fill="${shade(faceCol, isLight ? -12 : 10)}" opacity=".9"/>`;
+        const scr = (cy) => `<g transform="translate(${r1(ex + ear / 2)} ${r1(cy)})"><ellipse rx="${r1(4.2 * s)}" ry="${r1(3.3 * s)}" fill="#000" opacity=".6"/><circle r="${r1(3 * s)}" fill="url(#br-screw)"/><line x1="${r1(-2 * s)}" x2="${r1(2 * s)}" stroke="#3b3d40" stroke-width="${r1(0.9 * s + 0.2)}"/></g>`;
+        o += scr(y + 6.35 * s);
+        if (units > 1) o += scr(y + h - 6.35 * s);
+      }
+    }
+    // Griffe vorn bei schweren Geräten
+    let ix = x + ear + 3 * s, iw = W - 2 * ear - 6 * s;
+    const handles = !rear && full && d.Units >= 2 && /verst|stagebox|mischpult|video|licht/.test(cat);
+    if (handles) {
+      const hw = 9 * s, hh = h - 9 * s;
+      for (const hx of [x + ear + 2 * s, x + W - ear - 2 * s - hw]) {
+        o += `<rect x="${r1(hx + 1)}" y="${r1(y + 4.5 * s + 2)}" width="${r1(hw)}" height="${r1(hh)}" rx="${r1(hw / 2)}" fill="#000" opacity=".55"/>`;
+        o += `<rect x="${r1(hx)}" y="${r1(y + 4.5 * s)}" width="${r1(hw)}" height="${r1(hh)}" rx="${r1(hw / 2)}" fill="url(#br-metal)"/>`;
+      }
+      ix += hw + 3 * s; iw -= 2 * (hw + 3 * s);
+    }
+    // Bildbereich innen
+    const iy = y + 3 * s, ih = h - 6 * s;
+    // Beschriftung
+    const big = d.Units >= 2;
+    const labelW = Math.min(iw * 0.32, (big ? 96 : 84) * s);
+    const fsBrand = Math.min(big ? 10.5 * s * 1.25 : 7.6 * s * 1.25, ih * 0.42);
+    const fsModel = Math.min(6.6 * s * 1.25, ih * 0.3);
+    const fit = (t, fs, k) => { const est = String(t).length * fs * k, max = labelW - 4 * s; return est > max && max > 0 ? ` textLength="${r1(max)}" lengthAdjust="spacingAndGlyphs"` : ''; };
+    const ventPlate = /zubeh/.test(cat) && /lüft|vent|blind/i.test(model);
+    if (!b.label) { if (!ventPlate || rear) o += `<text x="${r1(ix + 2 * s)}" y="${r1(iy + ih / 2 + fsModel * 0.35)}" font-family="Space Grotesk,Inter,sans-serif" font-weight="600" font-size="${r1(fsModel * 1.15)}" fill="${txt}" opacity=".8"${fit(d.Model, fsModel * 1.15, 0.55)}>${esc(d.Model)}</text>`; }
+    else {
+    o += `<text x="${r1(ix + 2 * s)}" y="${r1(iy + fsBrand + (big ? 2 * s : 0))}" font-family="Space Grotesk,Inter,sans-serif" font-weight="700" letter-spacing=".04em" font-size="${r1(fsBrand)}" fill="${rear ? txt : b.text}"${fit(b.label, fsBrand, 0.68)}>${esc(b.label)}</text>`;
+    o += `<text x="${r1(ix + 2 * s)}" y="${r1(iy + fsBrand + fsModel + (big ? 5 * s : 1.5 * s))}" font-family="JetBrains Mono,monospace" font-size="${r1(fsModel)}" fill="${rear ? txt : b.accent}" opacity=".95"${fit(d.Model, fsModel, 0.6)}>${esc(d.Model)}</text>`;
+    if (!rear && /^#/.test(b.accent)) o += `<rect x="${r1(ix + 2 * s)}" y="${r1(iy + fsBrand + 1.3 * s)}" width="${r1(Math.min(labelW - 4 * s, 26 * s))}" height="${r1(0.8 * s)}" fill="${b.accent}" opacity=".85"/>`;
+    }
+    // Power-LED
+    if (!rear && !/zubeh|passiv|strom/.test(cat)) o += led(ix + labelW - 4 * s, iy + ih - 4 * s, Math.max(1.1, 1.3 * s), '#38f07a');
+    let ax = ix + labelW, aw = iw - labelW;
+    const ay = iy, ah = ih;
+
+    // Kategorien
+    if (!rear) {
+      if (/funk/.test(cat)) {
+        const ch = Math.max(1, Math.min(4, (d.Ports || []).filter((p) => p.Signal === 'Analog Audio' && p.Direction === 'OUT' && p.Side === 'Rear' && /xlr/i.test(p.Connector)).length || 2));
+        const dw = Math.min(64 * s, (aw - 26 * s) / ch - 4 * s);
+        for (let i = 0; i < ch; i++) {
+          const dx = ax + i * (dw + 4 * s);
+          o += lcd(dx, ay + 2 * s, dw, ah - 4 * s, s, [`CH${i + 1} ${(518 + i * 6.35).toFixed(3)}`, `▮▮▮▮▯A ▮▮▮▯B`], false);
+        }
+        const kx = ax + ch * (dw + 4 * s) + 6 * s;
+        o += knob(kx + 6 * s, ay + ah / 2, Math.min(6 * s, ah * 0.36));
+        aw = Math.max(0, ax + aw - (kx + 16 * s)); ax = kx + 16 * s;
+      } else if (/verst/.test(cat)) {
+        const dw = Math.min(70 * s, aw * 0.3);
+        o += lcd(ax, ay + 2 * s, dw, Math.min(ah - 4 * s, 38 * s), s, ['A  -12 dB', 'B  -14 dB', 'C  -11 dB', 'D  -18 dB'].slice(0, big ? 4 : 2), true);
+        o += knob(ax + dw + 9 * s, ay + ah / 2, Math.min(6.5 * s, ah * 0.34));
+        const mx = ax + dw + 20 * s;
+        for (let c = 0; c < 4; c++) for (let l = 0; l < (big ? 6 : 3); l++)
+          o += `<rect x="${r1(mx + c * 5 * s)}" y="${r1(ay + ah - 4 * s - l * 3.4 * s)}" width="${r1(3.4 * s)}" height="${r1(2.2 * s)}" fill="${l > 4 ? '#ff4a3a' : l > 3 ? '#ffc43a' : '#3cf06e'}" opacity="${l < 3 - (c % 2) ? 1 : 0.22}"/>`;
+        const vx = mx + 24 * s;
+        o += vents(vx, ay, Math.max(0, ax + aw - vx - (ports.length ? aw * 0.35 : 0)), ah, s, '#060607');
+        if (ports.length) { aw = aw * 0.35; ax = ix + iw - aw; } else aw = 0;
+      } else if (/mischpult/.test(cat)) {
+        const dw = Math.min(110 * s, aw * 0.45);
+        o += lcd(ax, ay + 2 * s, dw, ah - 4 * s, s, ['MAIN LR   -6.0', 'CH01  VOX   ▮▮▮▮▯', 'CH02  GTR   ▮▮▮▯▯'], false);
+        for (let i = 0; i < 4; i++) o += knob(ax + dw + 10 * s + i * 13 * s, ay + ah * 0.5, Math.min(5 * s, ah * 0.2));
+        ax += dw + 60 * s; aw = Math.max(0, aw - dw - 60 * s);
+      } else if (/licht/.test(cat) && /grandma|processing|console/i.test(model)) {
+        const dw = Math.min(80 * s, aw * 0.38);
+        o += lcd(ax, ay + 3 * s, dw, ah * 0.5, s, ['grandMA3 PU', 'Session ONLINE'], false);
+        o += vents(ax + dw + 8 * s, ay, aw - dw - 8 * s - (ports.length ? 60 * s : 0), ah, s, '#060607');
+        ax = ix + iw - 60 * s; aw = 60 * s;
+      } else if (/video/.test(cat)) {
+        const dw = Math.min(62 * s, aw * 0.3);
+        o += lcd(ax, ay + 3 * s, dw, ah - 6 * s, s, ['SDI 12G', 'IN 01 > OUT 07', 'CAM 1'], false);
+        const bx = ax + dw + 8 * s, bs = Math.min(7 * s, (ah - 8 * s) / 3), cols = Math.max(0, Math.min(20, Math.floor((aw - dw - 10 * s - (ports.length ? 60 * s : 0)) / (bs + 2 * s))));
+        for (let r = 0; r < 2; r++) for (let c = 0; c < cols; c++) {
+          const on = (r === 0 && c === 6) || (r === 1 && c === 0);
+          o += `<rect x="${r1(bx + c * (bs + 2 * s))}" y="${r1(ay + ah / 2 - bs - 1.5 * s + r * (bs + 3 * s))}" width="${r1(bs)}" height="${r1(bs)}" rx="${r1(1.2 * s)}" fill="${on ? '#f4f4f0' : '#2d3036'}" stroke="#000" stroke-opacity=".6"/>`;
+        }
+        if (ports.length) { ax = ix + iw - 60 * s; aw = 60 * s; } else aw = 0;
+      } else if (/zubeh/.test(cat)) {
+        if (/schublade|drawer/i.test(model)) {
+          o += `<rect x="${r1(ix)}" y="${r1(iy)}" width="${r1(iw)}" height="${r1(ih)}" rx="2" fill="none" stroke="#000" stroke-opacity=".6"/>`;
+          o += `<rect x="${r1(x + W / 2 - 40 * s)}" y="${r1(y + h / 2 - 3 * s)}" width="${r1(80 * s)}" height="${r1(6 * s)}" rx="${r1(3 * s)}" fill="url(#br-metal-v)"/>`;
+        } else if (/lüft|vent/i.test(model)) o += vents(ix, iy, iw, ih, s, '#050505');
+        else if (/fachboden|shelf/i.test(model)) o += `<rect x="${r1(ix)}" y="${r1(y + h - 8 * s)}" width="${r1(iw)}" height="${r1(5 * s)}" fill="#000" opacity=".45"/>`;
+        aw = 0;
+      } else if (/strom/.test(cat) && !ports.length) {
+        const n = 8;
+        const sw = Math.min(40 * s, aw / n);
+        for (let i = 0; i < n; i++) o += connector({ Name: 'Schuko ' + (i + 1), Connector: 'Schuko', Signal: 'Strom', Direction: 'OUT', Id: 'sch' + i }, ax + sw * (i + 0.5), ay + ah / 2, Math.min(s, (ah / 40) * 0.95), false);
+        aw = 0;
+      }
+    } else if (!ports.length || /verst|video|licht|netz/.test(cat)) {
+      // Rückseite: Lüftung neben den Anschlüssen
+      const need = ports.length ? Math.min(aw, Math.max(aw * 0.55, ports.length * 22 * s / Math.max(1, Math.floor(ah / (26 * s))))) : 0;
+      if (aw - need > 30 * s && d.Units >= 1 && !/zubeh/.test(cat)) o += vents(ax, ay, aw - need - 4 * s, ah, s, '#040405');
+      ax = ax + aw - need; aw = need;
+    }
+    // Anschlüsse
+    const placed = ports.filter((p) => p.X != null && p.Y != null);
+    if (placed.length === ports.length && ports.length && opts.usePositions) {
+      for (const p of ports) o += connector(p, x + p.X * W, y + p.Y * h, s * 0.9, isLight);
+    } else if (aw > 0) {
+      o += packPorts(ports, ax, ay, aw, ah, s, isLight).svg;
+    }
+    // Typenschild hinten
+    if (rear && d.Units >= 1) o += `<text x="${r1(x + W - ear - 4 * s)}" y="${r1(y + h - 3 * s)}" text-anchor="end" font-size="${r1(Math.max(5, 4.5 * s * 1.25))}" fill="${txt}" opacity=".6" font-family="JetBrains Mono,monospace">${d.Units} HE · ${d.Weight != null ? d.Weight + ' kg' : '? kg'}</text>`;
+    return o;
+  }
+
+  // Verläufe eines SVG-Strings auf eigene IDs umstellen (z. B. für den Druck, wo die App ausgeblendet ist)
+  let scopeN = 0;
+  function scope(svg) { const pre = 'brp' + (++scopeN) + '-'; return String(svg).replace(/(id="|url\(#)br-/g, '$1' + pre); }
+  const api = { face, defs, brand, connector, connSize, scope };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.BRFace = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);

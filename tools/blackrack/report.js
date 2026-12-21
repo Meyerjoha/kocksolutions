@@ -98,7 +98,7 @@
     for (const r of p.Racks) {
       const s = C.rackSummary(p, r);
       h += `<section class="page"><h2>${esc(r.Name)} · ${r.Units} HE · ${C.fmt(r.Width)} × ${C.fmt(r.Depth)} mm</h2>
-        <div class="racks" style="display:flex;flex-wrap:nowrap">${['Front', 'Rear'].map((side) => `<div><div class="sub">${side === 'Front' ? 'Front' : 'Rückseite'}</div>${BR.rackSvg(p, r, side, { print: true, scale: r.Units > 30 ? 0.62 : 0.85 })}</div>`).join('')}</div>
+        <div class="racks" style="display:flex;flex-wrap:nowrap">${['Front', 'Rear'].map((side) => `<div><div class="sub">${side === 'Front' ? 'Front' : 'Rückseite'}</div>${window.BRFace.scope(BR.rackSvg(p, r, side, { print: true, scale: r.Units > 30 ? 0.55 : 0.72 }))}</div>`).join('')}</div>
         <p>Belegt Front ${s.front}/${r.Units} HE · Rück ${s.rear}/${r.Units} HE · Gewicht ${esc(s.weight)} · Leistung ${esc(s.watts)} · Wärme ${esc(s.heat)}</p>
         <table><thead><tr><th>U</th><th>Seite</th><th>Gerät</th><th>HE</th><th>Tiefe</th><th>Gewicht</th><th>Leistung</th><th>Status</th></tr></thead><tbody>
         ${r.Devices.slice().sort((a, b) => b.Start - a.Start).map((u) => { const d = C.get(p, u); return `<tr><td>${u.Start}</td><td>${sideDe(u.Side)}</td><td>${esc((d.Manufacturer + ' ' + d.Model).trim())}</td><td>${d.Units}</td><td>${fmtN(d.Depth, 'mm')}</td><td>${fmtN(d.Weight, 'kg')}</td><td>${fmtN(d.Watts, 'W')}</td><td>${esc(C.errText(C.canPlace(p, r, d, u.Start, u.Side, u.Id)) || 'OK')}</td></tr>`; }).join('')}
