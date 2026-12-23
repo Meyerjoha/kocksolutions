@@ -11,13 +11,16 @@ export const groupOf=m=>(m.group??m.dept??'').trim().slice(0,120);
 export const left=(s,m)=>Math.max(0,m.qty-s.placements.filter(p=>p.mid===m.id).length);
 export function packingSettings(s){
  const p=s.pack??{}, groups=[...new Set([...(p.groups??[]),...s.materials.map(groupOf)])];
- return {groups,ordered:p.ordered??false,strict:p.strict??true,stacking:p.stacking??true,sameGroup:p.sameGroup??true,gap:p.gap??0,maxLayers:p.maxLayers??3,repack:p.repack??false};
+ return {groups,ordered:p.ordered??false,strict:p.strict??true,stacking:p.stacking??true,sameGroup:p.sameGroup??true,gap:p.gap??0,maxLayers:p.maxLayers??3,repack:p.repack??false,defaultTop:p.defaultTop??'own'};
 }
+// Fahrzeug mit Gewerken nimmt nur diese Gewerke; ohne Zuweisung nimmt es alles.
+export const deptAllowed=(v,m)=>!v.depts?.length||v.depts.includes(m.dept||'');
 export function geometryErrors(v,b,m,rot,gap=0){
  const e=[];
  if(![b.x,b.y,b.z,b.l,b.w,b.h].every(Number.isFinite)||b.x<0||b.y<0||b.z<0||b.x+b.l>v.l+EPS||b.y+b.w>v.w+EPS||b.z+b.h>v.h+EPS)e.push('bounds');
  if(!profileFits(v,b))e.push('profile');
  if(rot&&!m.rotate)e.push('rotation');
+ if(!deptAllowed(v,m))e.push('dept');
  if((v.doorW!=null&&b.w>v.doorW+EPS)||(v.doorH!=null&&b.h>v.doorH+EPS))e.push('door');
  if((v.obstacles||[]).some(o=>overlaps(b,o)))e.push('obstacle');
  if(gap){
@@ -27,8 +30,10 @@ export function geometryErrors(v,b,m,rot,gap=0){
  return e;
 }
 // Single full support per item. Ambiguous/missing support is not eligible for automatic stacking.
+// Leere Auflast = Projektstandard (pack.defaultTop: 'own' = eigenes Gewicht, 'none' = unbegrenzt, Zahl = kg).
+export function effectiveTop(s,m){if(m.top!=null)return m.top;const d=s.pack?.defaultTop??'own';return d==='none'?Infinity:d==='own'?m.kg:d}
 export function stackGraph(s,ps){
- const nodes=ps.map(p=>({p,m:material(s,p)})).filter(n=>n.m).map(n=>({...n,b:box(n.p,n.m),parent:null,children:[],load:0,unknown:false,highest:n.p.z+n.m.h,depth:1,issues:[]}));
+ const nodes=ps.map(p=>{const m=material(s,p);return {p,m:m&&m.top==null?{...m,top:effectiveTop(s,m)}:m}}).filter(n=>n.m).map(n=>({...n,b:box(n.p,n.m),parent:null,children:[],load:0,unknown:false,highest:n.p.z+n.m.h,depth:1,issues:[]}));
  for(const n of nodes){
   if(n.b.z<=EPS)continue;
   const supports=nodes.filter(a=>a!==n&&Math.abs(a.b.z+a.b.h-n.b.z)<EPS&&contains(a.b,n.b));
@@ -201,6 +206,7 @@ function runStrategy(s,opt,strategy){
   for(let i=0;i<count;i++){
    let fit=null,why=new Set();
    for(const v of s.vehicles){
+    if(!deptAllowed(v,m)){why.add('dept');continue}
     const nodes=stackGraph(placed,placed.placements.filter(p=>p.vid===v.id));
     const r=findPosition(v,nodes,m,opt,strategy,budget);
     if(r.position){fit={...r.position,vid:v.id};break}
@@ -244,8 +250,8 @@ export function validate(s){
  const mass=n=>n==null||(Number.isFinite(n)&&n>=0),bool=n=>n===undefined||typeof n==='boolean';
  const group=n=>typeof n==='string'&&n.length<=120&&n===n.trim();
  const p=s.pack;
- if(p!==undefined&&(!p||typeof p!=='object'||!Array.isArray(p.groups)||p.groups.length>500||new Set(p.groups).size!==p.groups.length||!p.groups.every(group)||!['ordered','strict','stacking','sameGroup','repack'].every(k=>bool(p[k]))||p.gap!==undefined&&(!Number.isFinite(p.gap)||p.gap<0||p.gap>500)||p.maxLayers!==undefined&&(!Number.isInteger(p.maxLayers)||p.maxLayers<1||p.maxLayers>10)))throw Error('Invalid packing settings');
- if(!unique(s.vehicles)||!unique(s.materials)||!s.vehicles.every(v=>dim(v)&&mass(v.payload)&&mass(v.doorW)&&mass(v.doorH)&&(v.profiles===undefined||(Array.isArray(v.profiles)&&v.profiles.length<=500&&v.profiles.every(r=>validProfile(v,r))))&&Array.isArray(v.obstacles)&&v.obstacles.every(o=>o&&dim(o)&&[o.x,o.y,o.z].every(Number.isFinite)))||
+ if(p!==undefined&&(!p||typeof p!=='object'||!Array.isArray(p.groups)||p.groups.length>500||new Set(p.groups).size!==p.groups.length||!p.groups.every(group)||!['ordered','strict','stacking','sameGroup','repack'].every(k=>bool(p[k]))||p.gap!==undefined&&(!Number.isFinite(p.gap)||p.gap<0||p.gap>500)||p.maxLayers!==undefined&&(!Number.isInteger(p.maxLayers)||p.maxLayers<1||p.maxLayers>10)||p.defaultTop!==undefined&&!(p.defaultTop==='own'||p.defaultTop==='none'||Number.isFinite(p.defaultTop)&&p.defaultTop>=0)))throw Error('Invalid packing settings');
+ if(!unique(s.vehicles)||!unique(s.materials)||!s.vehicles.every(v=>dim(v)&&mass(v.payload)&&mass(v.doorW)&&mass(v.doorH)&&(v.profiles===undefined||(Array.isArray(v.profiles)&&v.profiles.length<=500&&v.profiles.every(r=>validProfile(v,r))))&&(v.depts===undefined||Array.isArray(v.depts)&&v.depts.length<=50&&v.depts.every(d=>typeof d==='string'&&d.length<=120))&&Array.isArray(v.obstacles)&&v.obstacles.every(o=>o&&dim(o)&&[o.x,o.y,o.z].every(Number.isFinite)))||
  !s.materials.every(m=>dim(m)&&mass(m.kg)&&mass(m.top)&&mass(m.maxStackHeight)&&Number.isInteger(m.qty)&&m.qty>=0&&m.qty<=10000&&Number.isFinite(m.priority)&&['onTop','rollers','wheelStack'].every(k=>bool(m[k]))&&(m.group===undefined||group(m.group))&&(m.dept===undefined||typeof m.dept==='string')))throw Error('Invalid library');
  if(new Set(s.placements.map(p=>p.id)).size!==s.placements.length||!s.placements.every(p=>safeId(p.id)&&s.vehicles.some(v=>v.id===p.vid)&&material(s,p)&&[p.x,p.y,p.z].every(Number.isFinite)))throw Error('Invalid placement');
  if(s.materials.some(m=>s.placements.filter(p=>p.mid===m.id).length>m.qty))throw Error('Quantity exceeded');
