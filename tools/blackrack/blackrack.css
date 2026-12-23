@@ -79,7 +79,8 @@ h2,h3{font-family:var(--display);margin:0}
 .face h3{font-size:13px;font-family:var(--mono);letter-spacing:.1em;color:var(--muted);font-weight:500}
 .rack-svg{display:block;user-select:none;touch-action:none}
 .rack-svg .slot{fill:transparent}
-.rack-svg .slot.drop{fill:rgba(242,169,59,.18)}
+.rack-svg .slot.drop{fill:rgba(242,169,59,.28)}
+.rack-svg .slot.drop.nofit{fill:rgba(230,70,60,.3)}
 .rack-svg .unit{cursor:grab}
 .rack-svg .unit.locked{cursor:default}
 .rack-svg .unit.sel rect.body{stroke:var(--accent);stroke-width:2.5}

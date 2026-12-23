@@ -318,6 +318,93 @@
     return o;
   }
 
+
+  /* ---------- Modellgetreue Fronten ----------
+     Anordnung (Displays, Regler, Tasten, Lüftung, Buchsenfeld) je Modell nach Herstellerfotos und Datenblattbeschreibung,
+     ohne Logos. Jede Funktion zeichnet auf die Frontplatte und gibt den Bereich für die Buchsen zurück (Anteil 0–1 der Innenbreite). */
+  function kit(ix, iy, iw, ih, s) {
+    const X = (f) => ix + f * iw, Y = (f) => iy + f * ih, cy = iy + ih / 2;
+    const k = {
+      X, Y, s,
+      screen(f0, f1, lines, col = 'blue', t = 0.12, b = 0.88) { return lcd(X(f0), Y(t), (f1 - f0) * iw, (b - t) * ih, s, lines, col === 'amber'); },
+      touch(f0, f1, t = 0.1, b = 0.9) { // farbiger Touchscreen mit Kanalstreifen
+        const x0 = X(f0), w = (f1 - f0) * iw, y0 = Y(t), hh = (b - t) * ih;
+        let o = `<rect x="${r1(x0 - 1.5)}" y="${r1(y0 - 1.5)}" width="${r1(w + 3)}" height="${r1(hh + 3)}" rx="2" fill="#050505"/><rect x="${r1(x0)}" y="${r1(y0)}" width="${r1(w)}" height="${r1(hh)}" rx="1.5" fill="#0b1622"/>`;
+        o += `<rect x="${r1(x0)}" y="${r1(y0)}" width="${r1(w)}" height="${r1(hh * 0.14)}" fill="#1d3550"/>`;
+        const n = Math.max(4, Math.floor(w / (9 * s)));
+        for (let i = 0; i < n; i++) { const lv = 0.25 + ((i * 37) % 60) / 100; o += `<rect x="${r1(x0 + 3 * s + i * (w - 6 * s) / n)}" y="${r1(y0 + hh * (0.95 - lv * 0.75))}" width="${r1((w - 6 * s) / n * 0.55)}" height="${r1(hh * lv * 0.75)}" fill="${i % 5 === 4 ? '#ff9e3d' : '#3fd07a'}" opacity=".85"/>`; }
+        return o + `<rect x="${r1(x0)}" y="${r1(y0)}" width="${r1(w)}" height="${r1(hh * 0.45)}" fill="#fff" opacity=".05"/>`;
+      },
+      knobs(f0, f1, n, yf = 0.5, rf = 0.28) { let o = ''; for (let i = 0; i < n; i++) o += knob(X(f0 + (f1 - f0) * (i + 0.5) / n), Y(yf), Math.min(rf * ih, (f1 - f0) * iw / n * 0.38)); return o; },
+      btns(f0, f1, n, rows = 1, col = '#30333a', lit = []) {
+        let o = '';
+        const bw = (f1 - f0) * iw / n, bh = Math.min(ih / rows * 0.6, bw * 0.75);
+        for (let r = 0; r < rows; r++) for (let i = 0; i < n; i++) {
+          const on = lit.includes(r * n + i);
+          o += `<rect x="${r1(X(f0) + i * bw + bw * 0.15)}" y="${r1(iy + (r + 0.5) * ih / rows - bh / 2)}" width="${r1(bw * 0.7)}" height="${r1(bh)}" rx="${r1(1.2 * s)}" fill="${on ? '#e8e8e2' : col}" stroke="#000" stroke-opacity=".6"/>`;
+        }
+        return o;
+      },
+      leds(f0, f1, n, cols = ['#38f07a'], yf = 0.5) { let o = ''; for (let i = 0; i < n; i++) o += led(X(f0 + (f1 - f0) * (i + 0.5) / n), Y(yf), Math.max(1, 1.2 * s), cols[i % cols.length]); return o; },
+      meters(f0, ch, seg = 6) {
+        let o = '';
+        for (let c = 0; c < ch; c++) for (let l = 0; l < seg; l++)
+          o += `<rect x="${r1(X(f0) + c * 4.6 * s)}" y="${r1(Y(0.88) - l * (ih * 0.76 / seg))}" width="${r1(3.2 * s)}" height="${r1(ih * 0.76 / seg * 0.6)}" fill="${l >= seg - 1 ? '#ff4a3a' : l >= seg - 2 ? '#ffc43a' : '#3cf06e'}" opacity="${l < 2 + (c % 3) ? 1 : 0.2}"/>`;
+        return o;
+      },
+      grille(f0, f1) { return vents(X(f0), iy, (f1 - f0) * iw, ih, s, '#050506'); },
+      seg(f, text, col = '#ff3b2f') { const w = text.length * 7 * s + 4 * s; return `<rect x="${r1(X(f))}" y="${r1(cy - 6 * s)}" width="${r1(w)}" height="${r1(12 * s)}" rx="1" fill="#120404"/><text x="${r1(X(f) + 2 * s)}" y="${r1(cy + 4 * s)}" font-size="${r1(11 * s)}" fill="${col}" font-family="JetBrains Mono,monospace">${text}</text>`; },
+      rocker(f) { return `<rect x="${r1(X(f))}" y="${r1(cy - 7 * s)}" width="${r1(9 * s)}" height="${r1(14 * s)}" rx="1" fill="#0a0a0a"/><rect x="${r1(X(f) + 1.2 * s)}" y="${r1(cy - 5.5 * s)}" width="${r1(6.6 * s)}" height="${r1(6 * s)}" fill="#3a3a3a"/>`; },
+      ir(f) { return `<rect x="${r1(X(f))}" y="${r1(cy - 4 * s)}" width="${r1(12 * s)}" height="${r1(8 * s)}" rx="${r1(2 * s)}" fill="#3a0a10" opacity=".9"/>`; },
+      wheel(f, rf = 0.36) { const r = Math.min(rf * ih, 11 * s); return `<circle cx="${r1(X(f))}" cy="${r1(cy + 1)}" r="${r1(r)}" fill="#000" opacity=".5"/><circle cx="${r1(X(f))}" cy="${r1(cy)}" r="${r1(r)}" fill="#1d1f23" stroke="#4a4d52"/><circle cx="${r1(X(f) + r * 0.5)}" cy="${r1(cy - r * 0.4)}" r="${r1(r * 0.14)}" fill="#4a4d52"/>`; },
+      jack(f) { return connector({ Name: 'Kopfhörer', Connector: 'Klinke 6,3', Signal: 'Analog Audio', Direction: 'OUT', Id: 'hp' }, X(f), cy, s * 0.9, false); },
+      usb(f) { return connector({ Name: 'USB', Connector: 'USB-A', Signal: 'USB', Direction: 'I/O', Id: 'usb' }, X(f), cy, s * 0.9, false); },
+      text(f, t, col = '#cfd2d6', fs = 6) { return `<text x="${r1(X(f))}" y="${r1(cy + fs * s * 0.35)}" font-size="${r1(fs * s)}" fill="${col}" font-family="Space Grotesk,Inter,sans-serif" font-weight="600">${esc(t)}</text>`; }
+    };
+    return k;
+  }
+  // je Kanal: Display, Tasten (Funkempfänger/-sender mit n Kanälen ab f0)
+  const chStrips = (k, f0, f1, n, lines, scrCol = 'blue') => {
+    let o = ''; const w = (f1 - f0) / n;
+    for (let i = 0; i < n; i++) { const a = f0 + i * w; o += k.screen(a, a + w * 0.66, lines(i), scrCol) + k.btns(a + w * 0.68, a + w * 0.95, 2, 2); }
+    return o;
+  };
+  const RIO = (k) => ({ svg: k.rocker(0.005) + k.seg(0.035, '01') + k.leds(0.005, 0.07, 4, ['#38f07a', '#38f07a', '#ffc43a', '#ff4a3a'], 0.82), p: [0.09, 1] });
+  const AMP_DB = (ch) => (k) => ({ svg: k.touch(0.26, 0.5) + k.wheel(0.55, 0.3) + k.meters(0.6, ch, 6) + k.grille(0.72, 1) + k.grille(0, 0.22), p: null });
+  const AMP_LA = (ch) => (k) => ({ svg: k.screen(0.02, 0.2, ['PRESET 12', 'A -3.0 B -3.0'], 'blue') + k.btns(0.21, 0.3, 2, 2) + k.wheel(0.34, 0.26) + k.meters(0.4, ch, 6) + k.grille(0.5, 1), p: null });
+  const MODELS = {
+    'real-yamaha-rio3224-d2': RIO, 'real-yamaha-rio1608-d2': RIO, 'real-yamaha-tio1608-d2': RIO,
+    'real-ah-dx168': (k) => ({ svg: k.leds(0.01, 0.06, 6, ['#38f07a', '#5aa9ff'], 0.3) + k.leds(0.01, 0.06, 6, ['#38f07a', '#ffc43a'], 0.7), p: [0.08, 1] }),
+    'real-midas-dl16': (k) => ({ svg: k.screen(0.0, 0.08, ['ID 1', '48k'], 'blue', 0.15, 0.55) + k.btns(0, 0.08, 3, 1) , p: [0.1, 1] }),
+    'real-ah-cdm32': (k) => ({ svg: k.leds(0.005, 0.05, 3, ['#38f07a', '#5aa9ff', '#ffc43a'], 0.15) + k.rocker(0.01), p: [0.07, 1] }),
+    'real-behringer-x32-rack': (k) => ({ svg: k.touch(0.0, 0.22, 0.08, 0.62) + k.knobs(0.0, 0.22, 6, 0.82, 0.09) + k.btns(0.23, 0.33, 3, 4) + k.usb(0.35) + k.jack(0.38), p: [0.41, 1] }),
+    'real-behringer-wing-rack': (k) => ({ svg: k.touch(0.0, 0.33, 0.06, 0.78) + k.knobs(0.0, 0.33, 4, 0.9, 0.06) + k.btns(0.34, 0.42, 2, 5) + k.usb(0.44), p: [0.47, 1] }),
+    'real-shure-ulxd4q': (k) => ({ svg: k.rocker(0.0) + chStrips(k, 0.04, 0.86, 4, (i) => ['CH' + (i + 1) + ' ' + (518 + i * 6.35).toFixed(3), '▮▮▮▯ ▮▮▯']) + k.ir(0.87) + k.wheel(0.95, 0.32), p: null }),
+    'real-shure-ad4q': (k) => ({ svg: k.rocker(0.0) + chStrips(k, 0.04, 0.8, 4, (i) => ['CH' + (i + 1) + ' VOX', '▮▮▮▮▯']) + k.jack(0.84) + k.knobs(0.87, 0.9, 1, 0.5, 0.25) + k.wheel(0.95, 0.34), p: null }),
+    'real-shure-qlxd4': (k) => ({ svg: k.screen(0.25, 0.65, ['QLXD4 G51', '518.000 MHz']) + k.btns(0.66, 0.8, 2, 2) + k.ir(0.82) + k.rocker(0.93), p: null }),
+    'real-sennheiser-ewdx-em4-dante': (k) => ({ svg: k.screen(0.05, 0.4, ['CH1 VOX 518.000', 'CH2 GTR 524.350'], 'blue') + k.wheel(0.46, 0.3) + k.leds(0.52, 0.7, 4, ['#38f07a']) + k.jack(0.78) + k.knobs(0.82, 0.86, 1) + k.rocker(0.93), p: null }),
+    'real-sennheiser-em6000': (k) => ({ svg: k.touch(0.05, 0.36, 0.12, 0.88) + k.wheel(0.42, 0.3) + k.btns(0.48, 0.6, 2, 1) + k.jack(0.7) + k.knobs(0.74, 0.78, 1) + k.rocker(0.93), p: null }),
+    'real-sennheiser-sr2050-iem': (k) => ({ svg: chStrips(k, 0.05, 0.72, 2, (i) => ['IEM' + (i + 1) + ' 626.000', 'L ▮▮▮▯ R ▮▮▯']) + k.jack(0.8) + k.knobs(0.84, 0.88, 1) + k.rocker(0.93), p: null }),
+    'real-shure-p10t': (k) => ({ svg: chStrips(k, 0.04, 0.7, 2, (i) => ['TX' + (i + 1) + ' 470.000', 'ST ▮▮▮▯']) + k.jack(0.76) + k.knobs(0.8, 0.84, 1) + k.rocker(0.93), p: null }),
+    'real-shure-ua845uwb': (k) => ({ svg: k.rocker(0.02) + k.leds(0.1, 0.3, 4, ['#38f07a']) + k.text(0.35, 'ANTENNA DISTRIBUTION'), p: null }),
+    'real-db-d80': AMP_DB(4), 'real-db-d20': AMP_DB(4), 'real-db-d40': AMP_DB(4),
+    'real-lac-la12x': AMP_LA(4), 'real-lac-la4x': AMP_LA(4), 'real-lac-la716': AMP_LA(16),
+    'real-labgruppen-plm20k44': (k) => ({ svg: k.screen(0.02, 0.22, ['PLM 20K44', 'Lake ▮▮▮▯'], 'blue') + k.btns(0.23, 0.33, 3, 2) + k.meters(0.36, 4, 6) + k.grille(0.46, 1), p: null }),
+    'real-powersoft-x4': (k) => ({ svg: k.screen(0.02, 0.16, ['X4  ARMONIA'], 'blue') + k.leds(0.18, 0.3, 4, ['#38f07a']) + k.grille(0.34, 1), p: null }),
+    'real-luminex-gigacore-16xt': (k) => ({ svg: k.screen(0.0, 0.1, ['GC16Xt', 'G1 ▮▮'], 'blue') + k.btns(0.0, 0.1, 3, 1), p: [0.12, 1] }),
+    'real-luminex-gigacore-30i': (k) => ({ svg: k.leds(0.0, 0.05, 3, ['#38f07a', '#f39200'], 0.5), p: [0.06, 1] }),
+    'real-luminex-luminode-12': (k) => ({ svg: k.screen(0.0, 0.12, ['LumiNode 12', 'sACN ▮▮▮'], 'blue') + k.btns(0.0, 0.12, 3, 1), p: [0.14, 1] }),
+    'real-netgear-m4250-10g2f': (k) => ({ svg: k.leds(0.0, 0.06, 3, ['#38f07a', '#ffc43a']), p: [0.08, 1] }),
+    'real-yamaha-swr2311p-10g': (k) => ({ svg: k.leds(0.0, 0.06, 3, ['#38f07a', '#ffc43a']), p: [0.08, 1] }),
+    'real-ma-gma3-pu-m': (k) => ({ svg: k.touch(0.02, 0.3, 0.1, 0.9) + k.btns(0.32, 0.46, 3, 3) + k.usb(0.5) + k.usb(0.54) + k.grille(0.58, 0.85), p: [0.86, 1] }),
+    'real-bmd-videohub-12g-40': (k) => ({ svg: k.touch(0.02, 0.2) + k.btns(0.22, 0.92, 20, 2, '#2d3036', [6, 20]) + k.wheel(0.96, 0.25), p: null }),
+    'real-bmd-atem-2me-constellation-hd': (k) => ({ svg: k.touch(0.02, 0.18) + k.btns(0.2, 0.3, 3, 1) + k.leds(0.32, 0.4, 2), p: null }),
+    'real-dbx-driverack-pa2': (k) => ({ svg: k.screen(0.25, 0.48, ['PA2  Program 1', 'IN ▮▮▮ OUT ▮▮▮'], 'blue') + k.wheel(0.53, 0.32) + k.btns(0.58, 0.82, 6, 1) + k.rocker(0.93), p: [0.02, 0.2] }),
+    'real-clearcom-hms4x': (k) => ({ svg: k.screen(0.12, 0.26, ['CH A  CH B', 'CH C  CH D']) + k.btns(0.28, 0.72, 8, 2, '#30333a', [0, 9]) + k.knobs(0.74, 0.86, 2, 0.5, 0.25), p: [0.0, 0.1] }),
+    'real-apc-smt1500rmi2u': (k) => ({ svg: k.grille(0, 0.62) + k.screen(0.66, 0.86, ['ONLINE 230V', 'LOAD 32%'], 'blue', 0.25, 0.75) + k.btns(0.87, 0.97, 2, 1), p: null }),
+    'real-swisson-xsp5r': (k) => ({ svg: k.leds(0.0, 0.08, 4, ['#38f07a', '#ffc43a']), p: [0.1, 1] })
+  };
+
   /* ---------- Hauptfunktion ---------- */
   // d: Gerät, side: 'Front'|'Rear', x/y: linke obere Ecke der 19"-Hüllkurve, s: px pro mm, h: Höhe in px
   function face(d, side, x, y, s, h, opts = {}) {
@@ -381,7 +468,12 @@
 
     // Kategorien
     const look = accessoryLook(d, cat, model);
-    if (!rear && look) {
+    const mf = !rear && MODELS[d.Id];
+    if (mf) {
+      const m = mf(kit(ax, ay, aw, ah, s));
+      o += m.svg;
+      if (m.p) { const a0 = ax + m.p[0] * aw; aw = (m.p[1] - m.p[0]) * aw; ax = a0; } else aw = 0;
+    } else if (!rear && look) {
       o += drawLook(look, d, x, y, W, h, ix, iy, iw, ih, ax, ay, aw, ah, s);
       aw = 0;
     } else if (!rear) {

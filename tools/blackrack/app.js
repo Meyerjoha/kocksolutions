@@ -638,6 +638,7 @@
           </div>
           <div class="row">
             <button type="button" data-a="ports">Anschlusspositionen / Typ</button>
+            <button type="button" data-a="goCable">Kabel dieses Geräts planen</button>
           </div>
           <div class="row"><button type="button" class="danger" data-a="remove" ${u.Locked ? 'disabled' : ''}>Aus Rack entfernen</button></div>
           <p class="hint">Änderungen am Gerät gelten für alle eingebauten Exemplare.</p>
@@ -683,7 +684,7 @@
       <section class="center">
         <div class="block-head" style="margin-bottom:12px">
           <h2>${esc(r.Name)} <span class="muted" style="font-size:14px;font-weight:400">${r.Units} HE</span></h2>
-          <div class="row"><button type="button" data-a="editRack">Rack bearbeiten</button><button type="button" class="danger" data-a="delRack" ${p.Racks.length < 2 ? 'disabled' : ''}>Rack löschen</button></div>
+          <div class="row"><button type="button" class="primary" data-a="goCable">Kabel &amp; Patch planen</button><button type="button" data-a="editRack">Rack bearbeiten</button><button type="button" class="danger" data-a="delRack" ${p.Racks.length < 2 ? 'disabled' : ''}>Rack löschen</button></div>
         </div>
         ${S.armed ? `<div class="arm-note" style="margin-bottom:12px"><span>„${esc(findAnyDevice(S.armed).Model)}“: auf die oberste gewünschte HE klicken (Front oder Rück).</span><button type="button" class="small" data-a="disarm">Abbrechen</button></div>` : ''}
         <div class="view-switch" role="group" aria-label="Darstellung">
@@ -706,7 +707,19 @@
     $$('[data-rack]', root).forEach((el) => el.tagName === 'BUTTON' && el.addEventListener('click', () => { S.rackId = el.dataset.rack; S.unitId = null; render(); }));
     $$('[data-lib]', root).forEach((el) => {
       el.addEventListener('click', () => { S.libSel = S.libSel === el.dataset.lib ? null : el.dataset.lib; render(); });
-      el.addEventListener('dragstart', (e) => { e.dataTransfer.setData('text/x-blackrack-device', el.dataset.lib); e.dataTransfer.effectAllowed = 'copy'; });
+      el.addEventListener('dragstart', (e) => {
+        e.dataTransfer.setData('text/x-blackrack-device', el.dataset.lib); e.dataTransfer.effectAllowed = 'copy';
+        // Ziehbild in echter Rackgröße statt der kleinen Listenzeile
+        dragDev = findAnyDevice(el.dataset.lib);
+        if (!dragDev) return;
+        const w = Math.min(482.6, dragDev.Width) * MM, h = dragDev.Units * RH;
+        dragImg = document.createElement('div');
+        dragImg.style.cssText = 'position:fixed;left:-10000px;top:0';
+        dragImg.innerHTML = `<svg width="${r1(w)}" height="${r1(h)}" viewBox="0 0 ${r1(w)} ${r1(h)}">${window.BRFace.face(dragDev, 'Front', 0, 0, MM, h, {})}</svg>`;
+        BODY.appendChild(dragImg);
+        e.dataTransfer.setDragImage(dragImg, Math.min(40, w / 2), Math.min(12, h / 2));
+      });
+      el.addEventListener('dragend', () => { dragDev = null; if (dragImg) dragImg.remove(); dragImg = null; });
     });
     on('libFilter', (e) => { S.libFilter = e.target.value; const pos = e.target.selectionStart; render(); const inp = $('[data-a="libFilter"]', root); inp.focus(); inp.setSelectionRange(pos, pos); });
     on('addRack', addRack);
@@ -721,6 +734,7 @@
     on('libDel', () => deleteDevice(S.libSel));
     on('libImport', async () => { const f = await pickFile('.racklibrary,.json'); if (!f) return; try { importLibrary(JSON.parse(await f.text())); } catch (e) { toast(e.message, true); } });
     on('libExport', exportLibrary);
+    on('goCable', () => { S.view = 'cable'; render(); });
     on('v2d', () => { S.view3d = false; render(); });
     on('v3d', () => { S.view3d = true; render(); });
     $$('details.lib-group', root).forEach((el) => el.addEventListener('toggle', () => { S.libOpen[el.dataset.group] = el.open; }));
@@ -747,6 +761,7 @@
     return pt.matrixTransform(svg.getScreenCTM().inverse());
   }
   BR.svgPoint = svgPoint;
+  let dragDev = null, dragImg = null;
   const uAt = (r, y) => Math.max(1, Math.min(r.Units, r.Units - Math.floor((y - RT) / RH)));
 
   function bindRackSvg(svg, r) {
@@ -755,10 +770,12 @@
     svg.addEventListener('dragover', (e) => {
       if (!Array.from(e.dataTransfer.types).includes('text/x-blackrack-device')) return;
       e.preventDefault();
-      const u = uAt(r, svgPoint(svg, e).y);
-      $$('.slot', svg).forEach((s) => s.classList.toggle('drop', Number(s.dataset.u) === u));
+      // ganze Gerätehöhe markieren; rot, wenn es dort nicht passt
+      const top = uAt(r, svgPoint(svg, e).y), n = dragDev ? dragDev.Units : 1, start = Math.max(1, top - n + 1);
+      const bad = dragDev ? !!C.canPlace(S.p, r, dragDev, start, side) : false;
+      $$('.slot', svg).forEach((s) => { const k = Number(s.dataset.u); s.classList.toggle('drop', k >= start && k < start + n); s.classList.toggle('nofit', bad); });
     });
-    svg.addEventListener('dragleave', () => $$('.slot', svg).forEach((s) => s.classList.remove('drop')));
+    svg.addEventListener('dragleave', () => $$('.slot', svg).forEach((s) => s.classList.remove('drop', 'nofit')));
     svg.addEventListener('drop', (e) => {
       const devId = e.dataTransfer.getData('text/x-blackrack-device');
       if (!devId) return;
