@@ -11,7 +11,7 @@
     [/yamaha/i, { face: '#202226', text: '#f2f2f2', accent: '#e6e6e6', label: 'YAMAHA' }],
     [/d&b/i, { face: '#2b2c2e', text: '#f4f4f4', accent: '#d7d7d7', label: 'd&b' }],
     [/l-acoustics/i, { face: '#141416', text: '#ffffff', accent: '#e43d30', label: 'L-ACOUSTICS' }],
-    [/sennheiser/i, { face: '#9ea3a8', text: '#1b1c1e', accent: '#0a5ea8', label: 'SENNHEISER' }],
+    [/sennheiser/i, { face: '#18191b', text: '#f2f2f2', accent: '#0a5ea8', label: 'SENNHEISER' }],
     [/shure/i, { face: '#1b1d20', text: '#ffffff', accent: '#c9c9c9', label: 'SHURE' }],
     [/allen/i, { face: '#1c1d20', text: '#e9e9e9', accent: '#e33b2f', label: 'ALLEN&HEATH' }],
     [/behringer/i, { face: '#2a2c30', text: '#f0f0f0', accent: '#f0b429', label: 'behringer' }],
@@ -22,6 +22,7 @@
     [/ma lighting/i, { face: '#1a1b1d', text: '#f3f3f3', accent: '#f6c500', label: 'MA' }],
     [/blackmagic/i, { face: '#2a2b2e', text: '#f3f3f3', accent: '#ff7a00', label: 'Blackmagicdesign' }],
     [/adam hall/i, { face: '#17181a', text: '#d9dbde', accent: '#9aa0a8', label: '' }],
+    [/clear-com/i, { face: '#34405a', text: '#ffffff', accent: '#7fd0ff', label: 'Clear-Com' }],
     [/kock/i, { face: '#1e2024', text: '#f4f3f0', accent: '#f2a93b', label: 'KOCK' }]
   ];
   function brand(d) {
@@ -123,16 +124,16 @@
   }
 
   // Anschlüsse in Reihen in einen Bereich packen; schrumpft bei Bedarf.
-  function packPorts(ports, x0, y0, w, h, s, lightFace) {
+  function packPorts(ports, x0, y0, w, h, s, lightFace, perRow = 1e9) {
     if (!ports.length || w < 10 || h < 10) return { svg: '', used: 0 };
     const sizes = ports.map((p) => connSize(p.Connector).map((v) => v * s));
-    let f = 1, rows;
+    let f = perRow < 1e9 ? Math.min(1, w * 0.97 / sizes.slice(0, perRow).reduce((a, v) => a + v[0], 0)) : 1, rows; // feste Reihenlänge: so weit verkleinern, dass sie passt
     for (let tries = 0; tries < 14; tries++) {
       rows = [];
       let row = { items: [], w: 0, h: 0 };
       for (let i = 0; i < ports.length; i++) {
         const [cw, ch] = sizes[i].map((v) => v * f);
-        if (row.items.length && row.w + cw > w) { rows.push(row); row = { items: [], w: 0, h: 0 }; }
+        if (row.items.length && (row.w + cw > w || row.items.length >= perRow)) { rows.push(row); row = { items: [], w: 0, h: 0 }; }
         row.items.push(i); row.w += cw; row.h = Math.max(row.h, ch);
       }
       rows.push(row);
@@ -363,44 +364,173 @@
     };
     return k;
   }
+  // Kit-Erweiterungen für modellgetreue Fronten (Lagen 0–1 jeweils auf Innenbreite/-höhe)
+  function kitX(ix, iy, iw, ih, s) {
+    const k = kit(ix, iy, iw, ih, s), { X, Y } = k;
+    k.sub = (t, b) => kitX(ix, Y(t), iw, (b - t) * ih, s);
+    k.text = (f, t, col = '#e9e9e9', fs = 6, yf = 0.5, w = 600, anchor = 'start') => `<text x="${r1(X(f))}" y="${r1(Y(yf) + fs * s * 0.35)}" text-anchor="${anchor}" font-size="${r1(fs * s)}" fill="${col}" font-family="Space Grotesk,Inter,sans-serif" font-weight="${w}">${esc(t)}</text>`;
+    k.panel = (f0, f1, col, t = 0, b = 1, rx = 1.5) => `<rect x="${r1(X(f0))}" y="${r1(Y(t))}" width="${r1((f1 - f0) * iw)}" height="${r1((b - t) * ih)}" rx="${r1(rx * s)}" fill="${col}"/>`;
+    k.frame = (f0, f1, t = 0, b = 1, col = '#5a5d63') => `<rect x="${r1(X(f0))}" y="${r1(Y(t))}" width="${r1((f1 - f0) * iw)}" height="${r1((b - t) * ih)}" rx="${r1(1.5 * s)}" fill="none" stroke="${col}" stroke-width="${r1(0.6 * s)}"/>`;
+    k.round = (f, yf = 0.5, r = 3, fill = '#2a2c30', ring = '#55585e') => `<circle cx="${r1(X(f))}" cy="${r1(Y(yf))}" r="${r1(r * s)}" fill="${fill}" stroke="${ring}" stroke-width="${r1(0.7 * s)}"/>`;
+    k.knob = (f, yf = 0.5, r = 4) => knob(X(f), Y(yf), r * s);
+    k.led = (f, yf, col = '#38f07a', r = 1.1) => led(X(f), Y(yf), Math.max(0.9, r * s), col);
+    k.conn = (f, type, yf = 0.5, sc = 0.9) => connector({ Name: type, Connector: type, Signal: '', Direction: '', Id: 'deco' }, X(f), Y(yf), s * sc, false);
+    k.btnc = (f0, f1, n, rows, cols) => { // Tastenfeld mit Farbe je Taste (cols: Funktion (r, i) → Farbe)
+      let o = ''; const bw = (f1 - f0) * iw / n, bh = Math.min(ih / rows * 0.7, bw * 0.85);
+      for (let r = 0; r < rows; r++) for (let i = 0; i < n; i++) o += `<rect x="${r1(X(f0) + i * bw + bw * 0.1)}" y="${r1(iy + (r + 0.5) * ih / rows - bh / 2)}" width="${r1(bw * 0.8)}" height="${r1(bh)}" rx="${r1(1 * s)}" fill="${cols(r, i)}" stroke="#000" stroke-opacity=".5"/>`;
+      return o;
+    };
+    k.rowsUI = (f0, f1, t, b, n = 4) => { // Touchscreen mit Kopfzeile und Kanalzeilen (d&b-Oberfläche)
+      const x0 = X(f0), w = (f1 - f0) * iw, y0 = Y(t), hh = (b - t) * ih, rh = hh * 0.8 / n;
+      let o = `<rect x="${r1(x0 - 1.5)}" y="${r1(y0 - 1.5)}" width="${r1(w + 3)}" height="${r1(hh + 3)}" rx="2" fill="#050505"/><rect x="${r1(x0)}" y="${r1(y0)}" width="${r1(w)}" height="${r1(hh)}" fill="#0f2233"/><rect x="${r1(x0)}" y="${r1(y0)}" width="${r1(w)}" height="${r1(hh * 0.14)}" fill="#1a1c20"/><rect x="${r1(x0 + w * 0.8)}" y="${r1(y0)}" width="${r1(w * 0.2)}" height="${r1(hh * 0.14)}" fill="#3cb44a"/>`;
+      for (let i = 0; i < n; i++) o += `<rect x="${r1(x0 + w * 0.04)}" y="${r1(y0 + hh * 0.17 + i * rh)}" width="${r1(w * 0.68)}" height="${r1(rh * 0.82)}" fill="#3d7fb8"/><rect x="${r1(x0 + w * 0.76)}" y="${r1(y0 + hh * 0.17 + i * rh)}" width="${r1(w * 0.2)}" height="${r1(rh * 0.82)}" fill="#6aa7d8"/>`;
+      return o;
+    };
+    k.dots = (f0, f1, t, b, nx, ny, col = '#0a0a0b') => { let o = ''; for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) o += `<circle cx="${r1(X(f0 + (f1 - f0) * (i + 0.5) / nx))}" cy="${r1(Y(t + (b - t) * (j + 0.5) / ny))}" r="${r1(0.5 * s)}" fill="${col}"/>`; return o; };
+    return k;
+  }
+  const H = (fn) => (fn.handles = true, fn); // Gerät mit Frontgriffen
+  const isIn = (p) => p.Direction === 'IN', isOut = (p) => p.Direction === 'OUT';
+  const nth = (pred, from, to = 1e9) => { let n = -1; return (p) => (pred(p) ? (++n, n >= from && n < to) : false); }; // n-ter Port einer Sorte, Zähler pro Aufruf neu
+  const reg = (x0, x1, t, b, f, n) => ({ x: [x0, x1], y: [t, b], f, n }); // n = Buchsen je Reihe
+
   // je Kanal: Display, Tasten (Funkempfänger/-sender mit n Kanälen ab f0)
   const chStrips = (k, f0, f1, n, lines, scrCol = 'blue') => {
     let o = ''; const w = (f1 - f0) / n;
     for (let i = 0; i < n; i++) { const a = f0 + i * w; o += k.screen(a, a + w * 0.66, lines(i), scrCol) + k.btns(a + w * 0.68, a + w * 0.95, 2, 2); }
     return o;
   };
-  const RIO = (k) => ({ svg: k.rocker(0.005) + k.seg(0.035, '01') + k.leds(0.005, 0.07, 4, ['#38f07a', '#38f07a', '#ffc43a', '#ff4a3a'], 0.82), p: [0.09, 1] });
-  const AMP_DB = (ch) => (k) => ({ svg: k.touch(0.26, 0.5) + k.wheel(0.55, 0.3) + k.meters(0.6, ch, 6) + k.grille(0.72, 1) + k.grille(0, 0.22), p: null });
-  const AMP_LA = (ch) => (k) => ({ svg: k.screen(0.02, 0.2, ['PRESET 12', 'A -3.0 B -3.0'], 'blue') + k.btns(0.21, 0.3, 2, 2) + k.wheel(0.34, 0.26) + k.meters(0.4, ch, 6) + k.grille(0.5, 1), p: null });
+  // Yamaha Rio/Tio: Eingänge links, Bedienfeld oben rechts, Ausgänge auf silbernem Feld unten rechts (Handbuch Rio3224-D2 S. 9, Foto Tio1608-D2)
+  const YAM = (name, inX, outT, aes) => (k) => {
+    const top = k.sub(0.03, aes ? 0.3 : outT - 0.03);
+    const svg = k.text(0.005, 'YAMAHA', '#f2f2f2', 5.5, 0.035, 700) + k.panel(inX + 0.01, 1, '#9a9da3', outT, 1)
+      + top.screen(inX + 0.02, 0.86, [name + '   ID 1'], 'blue', 0.04, aes ? 0.3 : 0.36)
+      + top.sub(0.5, 1).btns(inX + 0.12, inX + 0.19, 2, 1) + top.sub(0.45, 1).knob(inX + 0.24, 0.5, 6) + top.sub(0.5, 1).leds(inX + 0.29, inX + 0.31, 1, ['#38f07a'])
+      + top.text(inX + 0.02, 'Dante', '#cfd2d6', 4.5, 0.75) + top.sub(0, 0.6).rocker(0.93) + top.text(0.97, name, '#e9e9e9', 6, 0.88, 700, 'end');
+    const regions = [reg(0, inX, 0.06, 1, isIn, 8)];
+    if (aes) regions.push(reg(inX + 0.02, inX + 0.26, outT - 0.17, outT - 0.01, nth(isOut, 16), 4), reg(inX + 0.02, 1, outT + 0.01, 1, nth(isOut, 0, 16), 8));
+    else regions.push(reg(inX + 0.02, 1, outT + 0.02, 1, isOut, 8));
+    return { svg, p: regions };
+  };
+  // d&b D20/D40/D80: Touchscreen links, Typenschrift, Stufe mit Lüftungsschlitzen, Scroll-Drehknopf, Netz-Drehschalter rechts (Herstellerfotos)
+  const AMP_DB = (name, scrW) => (k) => ({ svg: k.panel(0, 1, '#232426', 0.66, 1, 0.5) + k.sub(0.62, 0.68).grille(scrW + 0.04, 0.97)
+      + k.rowsUI(0.005, scrW, 0.06, 0.76) + k.text(scrW + 0.035, name, '#f4f4f4', 8, 0.17, 700) + k.text(0.965, 'd&b audiotechnik', '#f4f4f4', 5, 0.17, 600, 'end')
+      + k.knob(scrW + 0.04, 0.84, 5.5) + k.text(scrW + 0.06, 'SCROLL', '#bfc2c6', 3, 0.9) + k.knob(0.95, 0.84, 6) + k.text(0.92, 'POWER', '#bfc2c6', 3, 0.92, 600, 'end'), p: null });
+  // L-Acoustics LA4X/LA12X: Status, Pegelketten, Display mit Drehgeber, Kanaltasten, rechts Lüftungsgitter (Herstellerfotos)
+  const AMP_LA = (name) => H((k) => ({ svg: k.led(0.05, 0.18, '#38f07a') + k.text(0.03, 'STATUS', '#bfc2c6', 2.8, 0.08)
+      + k.sub(0.04, 0.36).meters(0.2, 4, 6) + k.text(0.02, name, '#ffffff', 9, 0.52, 700)
+      + k.screen(0.21, 0.42, ['001:KS28_60_C', 'SR_A SB_A SB_A'], 'blue', 0.38, 0.66) + k.knob(0.46, 0.5, 5)
+      + k.sub(0.74, 0.96).btns(0.02, 0.08, 1, 1) + k.sub(0.74, 0.96).btns(0.2, 0.42, 4, 1) + k.sub(0.74, 0.96).btns(0.43, 0.49, 2, 1)
+      + k.grille(0.52, 0.99) + k.panel(0.52, 0.99, '#000', 0.47, 0.53, 0), p: null }));
   const MODELS = {
-    'real-yamaha-rio3224-d2': RIO, 'real-yamaha-rio1608-d2': RIO, 'real-yamaha-tio1608-d2': RIO,
-    'real-ah-dx168': (k) => ({ svg: k.leds(0.01, 0.06, 6, ['#38f07a', '#5aa9ff'], 0.3) + k.leds(0.01, 0.06, 6, ['#38f07a', '#ffc43a'], 0.7), p: [0.08, 1] }),
-    'real-midas-dl16': (k) => ({ svg: k.screen(0.0, 0.08, ['ID 1', '48k'], 'blue', 0.15, 0.55) + k.btns(0, 0.08, 3, 1) , p: [0.1, 1] }),
+    'real-yamaha-rio3224-d2': YAM('Rio3224-D2', 0.57, 0.5, true),
+    'real-yamaha-rio1608-d2': YAM('Rio1608-D2', 0.57, 0.5, false),
+    'real-yamaha-tio1608-d2': YAM('Tio1608-D2', 0.53, 0.45, false),
+    // DX168: 16 Eingänge 2×8 links, 8 Ausgänge 2×4 rechts, DX-Buchsen hinten (Datenblatt)
+    'real-ah-dx168': H((k) => ({ svg: k.text(0.0, 'ALLEN&HEATH', '#e9e9e9', 5, 0.07, 800) + k.text(0.0, 'INPUTS', '#bfc2c6', 3.5, 0.17) + k.text(0.69, 'OUTPUTS', '#bfc2c6', 3.5, 0.17) + k.panel(0.9, 1, '#e33b2f', 0.02, 0.12) + k.text(0.95, 'DX168', '#fff', 4, 0.07, 700, 'middle'),
+      p: [reg(0, 0.66, 0.2, 1, isIn, 8), reg(0.68, 1, 0.2, 1, isOut, 4)] })),
+    // DL16: Eingänge 2×8 links, rechts oben Bedienfeld, darunter 8 Ausgänge (Quick Start Guide S. 12)
+    'real-midas-dl16': H((k) => ({ svg: k.text(0.54, 'MIDAS', '#f0f0f0', 6, 0.14, 800) + k.text(0.54, 'DL16', '#f0f0f0', 5, 0.34, 400)
+      + k.sub(0.04, 0.26).seg(0.62, '45.0') + k.sub(0.04, 0.3).leds(0.72, 0.74, 1, ['#38f07a']) + k.sub(0.04, 0.3).leds(0.745, 0.765, 1, ['#ffc43a'])
+      + k.sub(0.3, 0.48).btns(0.62, 0.76, 3, 1) + k.knob(0.8, 0.24, 4) + k.sub(0.04, 0.46).meters(0.84, 1, 6) + k.knob(0.89, 0.24, 3.5) + k.conn(0.95, 'Klinke 6,3', 0.24, 0.7),
+      p: [reg(0, 0.51, 0.02, 1, isIn, 8), reg(0.52, 1, 0.52, 1, isOut, 8)] })),
     'real-ah-cdm32': (k) => ({ svg: k.leds(0.005, 0.05, 3, ['#38f07a', '#5aa9ff', '#ffc43a'], 0.15) + k.rocker(0.01), p: [0.07, 1] }),
-    'real-behringer-x32-rack': (k) => ({ svg: k.touch(0.0, 0.22, 0.08, 0.62) + k.knobs(0.0, 0.22, 6, 0.82, 0.09) + k.btns(0.23, 0.33, 3, 4) + k.usb(0.35) + k.jack(0.38), p: [0.41, 1] }),
-    'real-behringer-wing-rack': (k) => ({ svg: k.touch(0.0, 0.33, 0.06, 0.78) + k.knobs(0.0, 0.33, 4, 0.9, 0.06) + k.btns(0.34, 0.42, 2, 5) + k.usb(0.44), p: [0.47, 1] }),
-    'real-shure-ulxd4q': (k) => ({ svg: k.rocker(0.0) + chStrips(k, 0.04, 0.86, 4, (i) => ['CH' + (i + 1) + ' ' + (518 + i * 6.35).toFixed(3), '▮▮▮▯ ▮▮▯']) + k.ir(0.87) + k.wheel(0.95, 0.32), p: null }),
-    'real-shure-ad4q': (k) => ({ svg: k.rocker(0.0) + chStrips(k, 0.04, 0.8, 4, (i) => ['CH' + (i + 1) + ' VOX', '▮▮▮▮▯']) + k.jack(0.84) + k.knobs(0.87, 0.9, 1, 0.5, 0.25) + k.wheel(0.95, 0.34), p: null }),
-    'real-shure-qlxd4': (k) => ({ svg: k.screen(0.25, 0.65, ['QLXD4 G51', '518.000 MHz']) + k.btns(0.66, 0.8, 2, 2) + k.ir(0.82) + k.rocker(0.93), p: null }),
-    'real-sennheiser-ewdx-em4-dante': (k) => ({ svg: k.screen(0.05, 0.4, ['CH1 VOX 518.000', 'CH2 GTR 524.350'], 'blue') + k.wheel(0.46, 0.3) + k.leds(0.52, 0.7, 4, ['#38f07a']) + k.jack(0.78) + k.knobs(0.82, 0.86, 1) + k.rocker(0.93), p: null }),
-    'real-sennheiser-em6000': (k) => ({ svg: k.touch(0.05, 0.36, 0.12, 0.88) + k.wheel(0.42, 0.3) + k.btns(0.48, 0.6, 2, 1) + k.jack(0.7) + k.knobs(0.74, 0.78, 1) + k.rocker(0.93), p: null }),
-    'real-sennheiser-sr2050-iem': (k) => ({ svg: chStrips(k, 0.05, 0.72, 2, (i) => ['IEM' + (i + 1) + ' 626.000', 'L ▮▮▮▯ R ▮▮▯']) + k.jack(0.8) + k.knobs(0.84, 0.88, 1) + k.rocker(0.93), p: null }),
+    // X32 Rack: Bedienfeld laut Quick Start Guide S. 3 (Kanal-Sektion, TFT mit 2×5 Tasten und 6 Drehgebern, Talkback, Monitor, Netzschalter)
+    'real-behringer-x32-rack': H((k) => {
+      const c = k.sub(0.06, 0.94);
+      return { svg: k.text(0.02, 'behringer', '#f0f0f0', 6, 0.18, 600) + k.text(0.02, 'X32 RACK', '#f0f0f0', 7, 0.3, 800)
+        + c.panel(0.13, 0.27, '#1d1e21', 0, 1) + c.panel(0.29, 0.745, '#1d1e21', 0, 1) + c.frame(0.29, 0.745, 0, 1, '#6a6d72') + c.panel(0.755, 0.885, '#1d1e21', 0, 1) + c.panel(0.9, 0.995, '#1d1e21', 0, 1)
+        + c.sub(0.02, 0.17).seg(0.175, '88') + c.sub(0.18, 0.48).meters(0.22, 2, 6) + c.knob(0.2, 0.45, 3) + c.sub(0.52, 0.66).btns(0.15, 0.25, 2, 1) + c.knob(0.2, 0.84, 6)
+        + c.sub(0.2, 0.86).btns(0.3, 0.335, 1, 5) + c.touch(0.35, 0.6, 0.12, 0.68) + c.sub(0.12, 0.68).meters(0.625, 2, 12) + c.sub(0.2, 0.86).btns(0.69, 0.725, 1, 5)
+        + c.knobs(0.33, 0.64, 6, 0.85, 0.08) + c.round(0.705, 0.85, 4, '#202226')
+        + c.knob(0.82, 0.18, 4) + c.sub(0.34, 0.5).btns(0.8, 0.84, 1, 1) + c.sub(0.52, 0.66).btns(0.8, 0.84, 1, 1) + c.knob(0.82, 0.84, 6)
+        + c.knob(0.947, 0.18, 4) + c.sub(0.66, 0.98).rocker(0.93), p: [reg(0.04, 0.12, 0.5, 0.75, (p) => p.Connector === 'USB-A'), reg(0.925, 0.97, 0.42, 0.62, (p) => /klinke/i.test(p.Connector))] };
+    }),
+    // WING Rack: Tastenspalte, Touchscreen, Pegel, rechts Mini-Displays, 4 Regler, Farbtasten, USB/Pegel/Kopfhörer (Händlerfoto)
+    'real-behringer-wing-rack': H((k) => ({ svg: k.sub(0.1, 0.8).btns(0.04, 0.095, 1, 7) + k.touch(0.12, 0.61, 0.1, 0.87) + k.sub(0.25, 0.8).meters(0.655, 2, 14)
+      + k.touch(0.71, 0.93, 0.06, 0.22) + k.text(0.71, 'WING', '#e9e9e9', 8, 0.32, 700) + k.knobs(0.74, 0.92, 4, 0.42, 0.06)
+      + k.sub(0.5, 0.6).btnc(0.74, 0.92, 4, 1, () => '#f2a0b0') + k.sub(0.6, 0.7).btnc(0.74, 0.92, 4, 1, () => '#a9a3e6') + k.sub(0.72, 0.82).btnc(0.74, 0.92, 4, 1, () => '#3c3f46')
+      + k.sub(0.5, 0.7).btnc(0.94, 0.98, 1, 2, () => '#e45a6a') + k.sub(0.32, 0.46).seg(0.935, '3', '#5aa9ff') + k.round(0.96, 0.8, 3.5, '#a9a3e6')
+      + k.knob(0.67, 0.91, 3.5) + k.conn(0.73, 'USB-A', 0.91, 0.8) + k.knob(0.85, 0.91, 3.5) + k.conn(0.92, 'Klinke 6,3', 0.91, 0.7), p: null })),
+    // Shure ULXD4Q: IR, Display, Tasten, Drehrad, 4 Empfänger mit SEL/sync, LED-Ketten, gain-Tasten, Netzschalter (Herstellerfoto)
+    'real-shure-ulxd4q': (k) => {
+      let o = k.text(0.02, 'SHURE', '#fff', 6, 0.25, 900) + k.text(0.02, 'ULXD4Q', '#d0d0d0', 4, 0.55) + k.panel(0.105, 0.125, '#3a0a10', 0.2, 0.8)
+        + k.screen(0.14, 0.23, ['1 G:01CH:01 TxOn', '2 G:01CH:02 TxOn', '3 G:01CH:03 TxOn'], 'blue', 0.15, 0.85) + k.sub(0.1, 0.9).btnc(0.25, 0.285, 1, 3, (r) => ['#1d6b3a', '#7a1d1d', '#2a2c30'][r]) + k.wheel(0.33, 0.42);
+      for (let i = 0; i < 4; i++) { const a = 0.375 + i * 0.137; o += k.text(a, 'RX' + (i + 1), '#fff', 4, 0.15, 700) + k.sub(0.3, 0.6).btns(a, a + 0.03, 1, 1) + k.sub(0.65, 0.9).btns(a, a + 0.03, 1, 1) + k.sub(0.3, 0.95).leds(a + 0.045, a + 0.075, 3, ['#ff8a2a', '#ff8a2a', '#3cf06e'], 0.5) + k.sub(0.25, 0.85).btns(a + 0.085, a + 0.115, 1, 2) + k.panel(a + 0.125, a + 0.126, '#55585e', 0.1, 0.9); }
+      return { svg: o + k.text(0.92, 'power', '#ddd', 3.5, 0.15) + k.rocker(0.925), p: null };
+    },
+    // Shure AD4Q: Kopfhörer, IR, 4 Kanalblöcke (Nummer, SYNC, RF A/B, Audio-Ketten), Display, Funktionstasten, ENTER/EXIT, Drehrad, Netzschalter (Herstellerfoto)
+    'real-shure-ad4q': (k) => {
+      let o = k.text(0.01, 'SHURE', '#fff', 5, 0.12, 900) + k.text(0.01, 'AD4Q', '#fff', 6, 0.42, 700) + k.knob(0.1, 0.3, 3) + k.panel(0.125, 0.145, '#8b1a1e', 0.15, 0.45) + k.panel(0.125, 0.145, '#e8e8e2', 0.6, 0.9);
+      for (let i = 0; i < 4; i++) { const a = 0.155 + i * 0.105; o += k.panel(a, a + 0.1, '#0d0e10', 0.12, 0.98) + k.sub(0.15, 0.55).btnc(a + 0.005, a + 0.04, 1, 1, () => '#3a3c40') + k.text(a + 0.022, String(i + 1), '#ddd', 6, 0.35, 600, 'middle') + k.sub(0.62, 0.9).btns(a + 0.005, a + 0.04, 1, 1) + k.sub(0.15, 0.95).leds(a + 0.05, a + 0.06, 1, ['#5aa9ff']) + k.sub(0.15, 0.95).leds(a + 0.065, a + 0.075, 1, ['#5aa9ff']) + k.sub(0.3, 0.95).leds(a + 0.085, a + 0.095, 1, ['#3cf06e']); }
+      o += k.screen(0.58, 0.77, ['Channel4  EDIT', '+12  1  4  607.500'], 'blue', 0.12, 0.88) + k.sub(0.1, 0.9).btns(0.79, 0.815, 1, 4) + k.sub(0.2, 0.8).btnc(0.825, 0.85, 1, 2, (r) => ['#1d6b3a', '#7a1d1d'][r]) + k.wheel(0.885, 0.42) + k.rocker(0.945);
+      return { svg: o, p: [reg(0.085, 0.115, 0.55, 1, (p) => /klinke/i.test(p.Connector))] };
+    },
+    // QLXD4 (halbe Breite): Schrift links, Display, Pfeil-/menu-/enter-/sync-Tasten, LEDs, runder Netztaster (Herstellerfoto)
+    'real-shure-qlxd4': (k) => ({ svg: k.text(0.02, 'SHURE', '#fff', 7, 0.3, 900) + k.text(0.02, 'QLXD4', '#ddd', 5.5, 0.6) + k.panel(0.24, 0.75, '#121316', 0.1, 0.92)
+      + k.screen(0.27, 0.53, ['TV31  scan 573.925', '2  3  ▮▮▮  +12dB'], 'blue', 0.18, 0.8) + k.sub(0.15, 0.85).btns(0.56, 0.61, 1, 2) + k.sub(0.15, 0.85).btns(0.625, 0.675, 1, 2) + k.sub(0.15, 0.85).btns(0.69, 0.74, 1, 2)
+      + k.led(0.585, 0.5, '#3cf06e') + k.led(0.65, 0.5, '#5aa9ff') + k.led(0.715, 0.5, '#555') + k.round(0.89, 0.5, 6, '#111316', '#3a3d42'), p: null }),
+    // EW-DX EM 4 Dante: silbernes Kopfhörerfeld links, je 2 Kanäle: rote Nummern-LEDs, zwei Displays, Drehrad, Tasten (Händlerfoto)
+    'real-sennheiser-ewdx-em4-dante': (k) => {
+      let o = k.panel(0, 0.09, '#c9ccd0') + k.conn(0.03, 'Klinke 6,3', 0.45, 0.7) + k.knob(0.065, 0.45, 2.8);
+      for (const a of [0.1, 0.52]) o += k.led(a + 0.02, 0.3, '#ff4a3a') + k.led(a + 0.02, 0.7, '#ff4a3a') + k.screen(a + 0.06, a + 0.13, ['EW-DX 1', 'NO LINK'], 'blue', 0.3, 0.75) + k.screen(a + 0.145, a + 0.215, ['EW-DX 2', 'NO LINK'], 'blue', 0.3, 0.75) + k.wheel(a + 0.26, 0.3) + k.sub(0.15, 0.85).btns(a + 0.3, a + 0.33, 1, 2);
+      return { svg: o + k.text(0.99, 'EW DIGITAL  SENNHEISER', '#bfc2c6', 3, 0.85, 600, 'end'), p: null };
+    },
+    // EM 6000: silbernes Kopfhörerfeld, zwei Empfänger mit Display, Drehrad, 2×2 Tasten, runder Netztaster, Lüftung rechts (Herstellerfoto)
+    'real-sennheiser-em6000': (k) => {
+      let o = k.panel(0, 0.085, '#c9ccd0') + k.knob(0.06, 0.5, 2.8);
+      for (const a of [0.1, 0.5]) o += k.screen(a + 0.02, a + 0.22, ['SKM 6000', '510.000 MHz'], 'blue', 0.2, 0.85) + k.wheel(a + 0.26, 0.36) + k.sub(0.15, 0.85).btns(a + 0.3, a + 0.36, 2, 2);
+      return { svg: o + k.round(0.92, 0.5, 2.8) + k.grille(0.95, 1), p: [reg(0, 0.04, 0, 1, (p) => /klinke/i.test(p.Connector))] };
+    },
+    // SR 2050 IEM: zwei Sender, je Kopfhörer + Lautstärke, sync-Taste, Amber-Display, Joystick, esc/Netztaster auf türkisem Bogen (Herstellerfoto)
+    'real-sennheiser-sr2050-iem': (k) => {
+      let o = k.text(0.5, 'SENNHEISER', '#fff', 4, 0.16, 800, 'middle');
+      for (const a of [0, 0.5]) o += (a ? k.conn(a + 0.03, 'Klinke 6,3', 0.6, 0.6) : '') + k.knob(a + 0.075, 0.6, 2.8) + k.round(a + 0.12, 0.5, 2.2, '#3a1a08', '#ff7a1a') + k.screen(a + 0.15, a + 0.33, ['628.000 MHz', 'Standard -12dB'], 'amber', 0.2, 0.85) + k.knob(a + 0.37, 0.5, 3) + k.panel(a + 0.4, a + 0.455, '#5fb7a8', 0.3, 0.92) + k.round(a + 0.43, 0.6, 3.4, '#1a1a1a', '#e0283a');
+      return { svg: o, p: [reg(0, 0.05, 0.2, 1, (p) => /klinke/i.test(p.Connector))] };
+    },
     'real-shure-p10t': (k) => ({ svg: chStrips(k, 0.04, 0.7, 2, (i) => ['TX' + (i + 1) + ' 470.000', 'ST ▮▮▮▯']) + k.jack(0.76) + k.knobs(0.8, 0.84, 1) + k.rocker(0.93), p: null }),
-    'real-shure-ua845uwb': (k) => ({ svg: k.rocker(0.02) + k.leds(0.1, 0.3, 4, ['#38f07a']) + k.text(0.35, 'ANTENNA DISTRIBUTION'), p: null }),
-    'real-db-d80': AMP_DB(4), 'real-db-d20': AMP_DB(4), 'real-db-d40': AMP_DB(4),
-    'real-lac-la12x': AMP_LA(4), 'real-lac-la4x': AMP_LA(4), 'real-lac-la716': AMP_LA(16),
+    // UA845UWB: Überlast-LEDs ANT A/B, 5 Frequenzband-LEDs, SET-Taste, Netzschalter (Herstellerfoto)
+    'real-shure-ua845uwb': (k) => ({ svg: k.text(0.02, 'SHURE', '#fff', 6, 0.2, 900) + k.text(0.02, 'UA845UWB', '#ddd', 4.5, 0.75) + k.text(0.13, 'ANT A', '#ddd', 3.5, 0.4) + k.led(0.19, 0.4, '#552020') + k.text(0.13, 'ANT B', '#ddd', 3.5, 0.6) + k.led(0.19, 0.6, '#552020')
+      + ['174-216', '470-960', '1240-1260', '1492-1525', '1785-1805'].map((t, i) => k.text(0.36, t + ' MHz', '#ddd', 3, 0.15 + i * 0.17, 600, 'end') + k.led(0.375, 0.15 + i * 0.17, i === 1 ? '#3cf06e' : '#333')).join('')
+      + k.round(0.44, 0.5, 2.5) + k.text(0.46, 'SET', '#ddd', 3.5, 0.5) + k.rocker(0.88), p: null }),
+    'real-db-d80': AMP_DB('D80', 0.19), 'real-db-d20': AMP_DB('D20', 0.19), 'real-db-d40': AMP_DB('D40', 0.1),
+    'real-lac-la12x': AMP_LA('LA12X'), 'real-lac-la4x': AMP_LA('LA4X'),
+    // LA7.16: Lochgitter über die ganze Front, Display-Fenster mit Pegeln und Drehgeber (Herstellerfoto)
+    'real-lac-la716': H((k) => ({ svg: k.grille(0, 1) + k.panel(0, 0.2, '#141416', 0.2, 0.8) + k.text(0.02, 'LA7.16', '#fff', 9, 0.5, 700) + k.panel(0.2, 0.62, '#141416', 0.12, 0.88) + k.touch(0.23, 0.5, 0.25, 0.75) + k.knob(0.56, 0.5, 5), p: null })),
     'real-labgruppen-plm20k44': (k) => ({ svg: k.screen(0.02, 0.22, ['PLM 20K44', 'Lake ▮▮▮▯'], 'blue') + k.btns(0.23, 0.33, 3, 2) + k.meters(0.36, 4, 6) + k.grille(0.46, 1), p: null }),
-    'real-powersoft-x4': (k) => ({ svg: k.screen(0.02, 0.16, ['X4  ARMONIA'], 'blue') + k.leds(0.18, 0.3, 4, ['#38f07a']) + k.grille(0.34, 1), p: null }),
-    'real-luminex-gigacore-16xt': (k) => ({ svg: k.screen(0.0, 0.1, ['GC16Xt', 'G1 ▮▮'], 'blue') + k.btns(0.0, 0.1, 3, 1), p: [0.12, 1] }),
-    'real-luminex-gigacore-30i': (k) => ({ svg: k.leds(0.0, 0.05, 3, ['#38f07a', '#f39200'], 0.5), p: [0.06, 1] }),
-    'real-luminex-luminode-12': (k) => ({ svg: k.screen(0.0, 0.12, ['LumiNode 12', 'sACN ▮▮▮'], 'blue') + k.btns(0.0, 0.12, 3, 1), p: [0.14, 1] }),
+    // Powersoft X4: Lüftung oben/unten, schwarzer Mittelbalken mit Rundtastern, USB, fünf blau leuchtenden Tasten (Herstellerfoto)
+    'real-powersoft-x4': (k) => ({ svg: k.sub(0, 0.25).grille(0, 1) + k.sub(0.75, 1).grille(0, 1) + k.panel(0, 1, '#0c0d0f', 0.22, 0.78, 6) + k.round(0.07, 0.5, 3.5, '#c9cdd3', '#7a7e85') + k.round(0.93, 0.5, 3.5, '#c9cdd3', '#7a7e85')
+      + k.usb(0.27) + [0.42, 0.465, 0.51, 0.555, 0.6].map((f) => k.round(f, 0.5, 3.2, '#8fb4ff', '#d7e6ff')).join('') + k.text(0.72, 'POWERSOFT', '#bfc2c6', 3.5, 0.5, 700), p: null }),
+    // GigaCore 16Xt: blaue Front, Status-LEDs, Display, Drehgeber, 10 etherCON, rechts 6 kleine Ports (Herstellerfoto)
+    'real-luminex-gigacore-16xt': (k) => ({ svg: k.panel(0, 1, '#2d3b85', 0, 1, 1) + k.text(0.0, 'Luminex', '#fff', 6, 0.55, 700) + k.leds(0.1, 0.115, 1, ['#38f07a']) + k.screen(0.14, 0.27, ['GigaCore 16Xt', 'Group 1'], 'blue', 0.3, 0.7) + k.knob(0.31, 0.5, 4.5),
+      p: [reg(0.34, 0.88, 0, 1, nth(() => true, 0, 10)), reg(0.885, 0.97, 0, 1, nth(() => true, 10), 3)] }),
+    // GigaCore 30i: blaue Front, links Display und Mode-Taste, rechts 24 RJ45 (2×12) und 6 SFP (Herstellerfoto)
+    'real-luminex-gigacore-30i': (k) => ({ svg: k.panel(0, 1, '#2d3b85', 0, 1, 1) + k.leds(0.02, 0.08, 4, ['#38f07a'], 0.15) + k.screen(0.02, 0.07, ['30i'], 'blue', 0.3, 0.9) + k.round(0.1, 0.7, 1.6) + k.text(0.995, 'Luminex', '#fff', 4, 0.15, 700, 'end'),
+      p: [reg(0.46, 0.86, 0.1, 1, (p) => p.Connector === 'RJ45', 12), reg(0.87, 0.995, 0.25, 1, (p) => p.Connector === 'SFP', 3)] }),
+    // LumiNode 12: dunkles Feld mit Display und Drehgeber, 12 DMX-Buchsen auf blauem Band (Herstellerfoto)
+    'real-luminex-luminode-12': (k) => ({ svg: k.screen(0.01, 0.08, ['LN12'], 'blue', 0.2, 0.8) + k.knob(0.11, 0.5, 4) + k.conn(0.155, 'RJ45', 0.5, 0.9) + k.panel(0.19, 1, '#2d3b85', 0.04, 0.96), p: [0.2, 1] }),
     'real-netgear-m4250-10g2f': (k) => ({ svg: k.leds(0.0, 0.06, 3, ['#38f07a', '#ffc43a']), p: [0.08, 1] }),
-    'real-yamaha-swr2311p-10g': (k) => ({ svg: k.leds(0.0, 0.06, 3, ['#38f07a', '#ffc43a']), p: [0.08, 1] }),
+    // SWR2311P-10G: silberne Front, Lüftungslöcher links, Konsolen-/USB-Port, 8 RJ45 (2×4), 2 RJ45, 2 SFP (Herstellerfoto)
+    'real-yamaha-swr2311p-10g': (k) => ({ svg: k.panel(0, 1, '#b9bcc0', 0, 1, 1) + k.text(0.01, 'YAMAHA', '#2a2b2e', 4.5, 0.18, 800) + k.dots(0.2, 0.42, 0.1, 0.45, 12, 3, '#3a3b3e') + k.conn(0.14, 'RJ45', 0.72, 0.7) + k.conn(0.22, 'USB-A', 0.72, 0.7) + k.leds(0.3, 0.36, 3, ['#38f07a'], 0.72),
+      p: [reg(0.43, 0.72, 0, 1, nth((p) => p.Connector === 'RJ45', 0, 8), 4), reg(0.73, 0.81, 0, 1, nth((p) => p.Connector === 'RJ45', 8), 1), reg(0.82, 0.95, 0, 1, (p) => p.Connector === 'SFP', 1)] }),
     'real-ma-gma3-pu-m': (k) => ({ svg: k.touch(0.02, 0.3, 0.1, 0.9) + k.btns(0.32, 0.46, 3, 3) + k.usb(0.5) + k.usb(0.54) + k.grille(0.58, 0.85), p: [0.86, 1] }),
-    'real-bmd-videohub-12g-40': (k) => ({ svg: k.touch(0.02, 0.2) + k.btns(0.22, 0.92, 20, 2, '#2d3036', [6, 20]) + k.wheel(0.96, 0.25), p: null }),
-    'real-bmd-atem-2me-constellation-hd': (k) => ({ svg: k.touch(0.02, 0.18) + k.btns(0.2, 0.3, 3, 1) + k.leds(0.32, 0.4, 2), p: null }),
-    'real-dbx-driverack-pa2': (k) => ({ svg: k.screen(0.25, 0.48, ['PA2  Program 1', 'IN ▮▮▮ OUT ▮▮▮'], 'blue') + k.wheel(0.53, 0.32) + k.btns(0.58, 0.82, 6, 1) + k.rocker(0.93), p: [0.02, 0.2] }),
-    'real-clearcom-hms4x': (k) => ({ svg: k.screen(0.12, 0.26, ['CH A  CH B', 'CH C  CH D']) + k.btns(0.28, 0.72, 8, 2, '#30333a', [0, 9]) + k.knobs(0.74, 0.86, 2, 0.5, 0.25), p: [0.0, 0.1] }),
+    // Videohub 40x40 12G: Typenschrift, Tastenfeld 6×4 weiß + 2×4 gelb/orange, LCD, Drehknopf, 3 Tasten (Herstellerfoto)
+    'real-bmd-videohub-12g-40': (k) => ({ svg: k.text(0.0, 'Blackmagic', '#e9e9e9', 3.5, 0.2, 600) + k.text(0.0, 'Videohub 40x40 12G', '#e9e9e9', 4.5, 0.32, 700)
+      + k.sub(0.15, 0.85).btnc(0.25, 0.44, 6, 4, () => '#e8e8e2') + k.sub(0.15, 0.85).btnc(0.45, 0.51, 2, 4, (r, i) => (i ? '#f39a2b' : '#f2d24a')) + k.touch(0.53, 0.79, 0.15, 0.85) + k.wheel(0.86, 0.36) + k.sub(0.2, 0.8).btns(0.93, 0.97, 1, 3), p: null }),
+    // ATEM 2 M/E Constellation HD: Talkback-XLR, Sprechtasten, 2×10 Kreuzschienentasten, CUT/AUTO, Funktionstasten, LCD, Drehknopf (Herstellerfoto)
+    'real-bmd-atem-2me-constellation-hd': (k) => ({ svg: k.conn(0.04, 'XLR', 0.5, 0.75) + k.sub(0.05, 0.95).btns(0.09, 0.14, 2, 3)
+      + k.sub(0.08, 0.92).btnc(0.16, 0.55, 10, 2, (r, i) => (r === 0 && i === 0 ? '#3cd06a' : r === 1 && i === 3 ? '#e2453c' : '#e8e8e2')) + k.sub(0.08, 0.92).btnc(0.565, 0.6, 1, 2, (r) => (r ? '#f2b04a' : '#e8e8e2'))
+      + k.sub(0.05, 0.95).btns(0.63, 0.75, 4, 3) + k.touch(0.77, 0.89, 0.1, 0.9) + k.wheel(0.93, 0.36) + k.sub(0.1, 0.9).btns(0.965, 0.995, 1, 3), p: null }),
+    // DriveRack PA2: RTA-Mikrofoneingang, Display, Drehrad, HOME-Taste, PRESET-/Instant-Access-Tasten, Pegelfenster (Herstellerfoto)
+    'real-dbx-driverack-pa2': (k) => ({ svg: k.text(0.0, 'dbx', '#e33b2f', 7, 0.45, 900) + k.screen(0.17, 0.36, ['3Way w/MonoSub', 'L ▮▮▮ R ▮▮▮'], 'blue', 0.1, 0.9) + k.wheel(0.42, 0.42) + k.round(0.5, 0.5, 3, '#2a1010', '#e0283a')
+      + k.sub(0.1, 0.9).btns(0.54, 0.57, 1, 3) + k.sub(0.15, 0.85).btns(0.6, 0.68, 3, 2) + k.panel(0.71, 0.92, '#060607', 0.08, 0.92) + k.sub(0.12, 0.75).meters(0.72, 8, 6) + k.text(0.995, 'DriveRack PA2', '#e9e9e9', 4.5, 0.5, 700, 'end'),
+      p: [0.08, 0.14] }),
+    // HMS-4X: blaugraue Front, Headset-XLR4, Mikro-XLR, Mic-On/HSet, 4 Kanal-Displays mit Drehknöpfen, SA/All Talk, Lautsprecher (Herstellerfoto, rechts angeschnitten)
+    'real-clearcom-hms4x': (k) => {
+      let o = k.panel(0, 1, '#34405a', 0, 1, 1) + k.text(0.0, 'Clear-Com', '#fff', 4.5, 0.2, 800) + k.conn(0.13, 'XLR', 0.45, 0.8) + k.sub(0.1, 0.9).btns(0.16, 0.19, 1, 2);
+      for (let i = 0; i < 4; i++) { const a = 0.2 + i * 0.145; o += k.panel(a, a + 0.095, '#050505', 0.08, 0.62) + k.text(a + 0.047, 'CH ' + 'ABCD'[i], '#7fd0ff', 3.5, 0.35, 600, 'middle') + k.knob(a + 0.11, 0.35, 2.6) + k.sub(0.68, 0.96).btns(a, a + 0.12, 2, 1, '#cfd8d0'); }
+      return { svg: o + k.sub(0.1, 0.9).btns(0.79, 0.82, 1, 2) + k.leds(0.83, 0.85, 1, ['#38f07a'], 0.3) + k.knob(0.84, 0.75, 2.6) + k.grille(0.87, 0.995), p: [0.03, 0.1] };
+    },
     'real-apc-smt1500rmi2u': (k) => ({ svg: k.grille(0, 0.62) + k.screen(0.66, 0.86, ['ONLINE 230V', 'LOAD 32%'], 'blue', 0.25, 0.75) + k.btns(0.87, 0.97, 2, 1), p: null }),
     'real-swisson-xsp5r': (k) => ({ svg: k.leds(0.0, 0.08, 4, ['#38f07a', '#ffc43a']), p: [0.1, 1] })
   };
@@ -437,7 +567,8 @@
     }
     // Griffe vorn bei schweren Geräten
     let ix = x + ear + 3 * s, iw = W - 2 * ear - 6 * s;
-    const handles = !rear && full && d.Units >= 2 && /verst|stagebox|mischpult|video|licht/.test(cat);
+    const mf = !rear && MODELS[d.Id]; // modellgetreue Front: eigenes Layout inkl. Beschriftung und Griffe
+    const handles = !rear && full && (mf ? !!mf.handles : d.Units >= 2 && /verst|stagebox|mischpult|video|licht/.test(cat));
     if (handles) {
       const hw = 9 * s, hh = h - 9 * s;
       for (const hx of [x + ear + 2 * s, x + W - ear - 2 * s - hw]) {
@@ -455,24 +586,27 @@
     const fsModel = Math.min(6.6 * s * 1.25, ih * 0.3);
     const fit = (t, fs, k) => { const est = String(t).length * fs * k, max = labelW - 4 * s; return est > max && max > 0 ? ` textLength="${r1(max)}" lengthAdjust="spacingAndGlyphs"` : ''; };
     const ventPlate = /zubeh/.test(cat) && /lüft|vent|round|lochblech|safety|plexi|brush|blindplatte 1 he/i.test(model);
-    if (!b.label) { if (!ventPlate || rear) o += `<text x="${r1(ix + 2 * s)}" y="${r1(iy + ih / 2 + fsModel * 0.35)}" font-family="Space Grotesk,Inter,sans-serif" font-weight="600" font-size="${r1(fsModel * 1.15)}" fill="${txt}" opacity=".8"${fit(d.Model, fsModel * 1.15, 0.55)}>${esc(d.Model)}</text>`; }
+    if (mf) { /* Beschriftung zeichnet das Modell selbst */ }
+    else if (!b.label) { if (!ventPlate || rear) o += `<text x="${r1(ix + 2 * s)}" y="${r1(iy + ih / 2 + fsModel * 0.35)}" font-family="Space Grotesk,Inter,sans-serif" font-weight="600" font-size="${r1(fsModel * 1.15)}" fill="${txt}" opacity=".8"${fit(d.Model, fsModel * 1.15, 0.55)}>${esc(d.Model)}</text>`; }
     else {
     o += `<text x="${r1(ix + 2 * s)}" y="${r1(iy + fsBrand + (big ? 2 * s : 0))}" font-family="Space Grotesk,Inter,sans-serif" font-weight="700" letter-spacing=".04em" font-size="${r1(fsBrand)}" fill="${rear ? txt : b.text}"${fit(b.label, fsBrand, 0.68)}>${esc(b.label)}</text>`;
     o += `<text x="${r1(ix + 2 * s)}" y="${r1(iy + fsBrand + fsModel + (big ? 5 * s : 1.5 * s))}" font-family="JetBrains Mono,monospace" font-size="${r1(fsModel)}" fill="${rear ? txt : b.accent}" opacity=".95"${fit(d.Model, fsModel, 0.6)}>${esc(d.Model)}</text>`;
     if (!rear && /^#/.test(b.accent)) o += `<rect x="${r1(ix + 2 * s)}" y="${r1(iy + fsBrand + 1.3 * s)}" width="${r1(Math.min(labelW - 4 * s, 26 * s))}" height="${r1(0.8 * s)}" fill="${b.accent}" opacity=".85"/>`;
     }
     // Power-LED
-    if (!rear && !/zubeh|passiv|strom/.test(cat)) o += led(ix + labelW - 4 * s, iy + ih - 4 * s, Math.max(1.1, 1.3 * s), '#38f07a');
-    let ax = ix + labelW, aw = iw - labelW;
+    if (!mf && !rear && !/zubeh|passiv|strom/.test(cat)) o += led(ix + labelW - 4 * s, iy + ih - 4 * s, Math.max(1.1, 1.3 * s), '#38f07a');
+    let ax = mf ? ix : ix + labelW, aw = mf ? iw : iw - labelW;
     const ay = iy, ah = ih;
 
     // Kategorien
     const look = accessoryLook(d, cat, model);
-    const mf = !rear && MODELS[d.Id];
     if (mf) {
-      const m = mf(kit(ax, ay, aw, ah, s));
+      const m = mf(kitX(ax, ay, aw, ah, s));
       o += m.svg;
-      if (m.p) { const a0 = ax + m.p[0] * aw; aw = (m.p[1] - m.p[0]) * aw; ax = a0; } else aw = 0;
+      if (m.p && Array.isArray(m.p[0] && m.p[0].x)) { // mehrere Buchsenfelder: {x:[f0,f1], y:[t,b], f:(port,i)=>bool}
+        for (const r of m.p) { const sel = ports.filter((pt, i) => !r.f || r.f(pt, i)); o += packPorts(sel, ax + r.x[0] * aw, ay + r.y[0] * ah, (r.x[1] - r.x[0]) * aw, (r.y[1] - r.y[0]) * ah, s, isLight, r.n).svg; }
+        aw = 0;
+      } else if (m.p) { const a0 = ax + m.p[0] * aw; aw = (m.p[1] - m.p[0]) * aw; ax = a0; } else aw = 0;
     } else if (!rear && look) {
       o += drawLook(look, d, x, y, W, h, ix, iy, iw, ih, ax, ay, aw, ah, s);
       aw = 0;
