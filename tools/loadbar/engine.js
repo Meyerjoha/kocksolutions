@@ -1,7 +1,7 @@
-import {profileFits,validProfile,limits} from './profiles.js';
+import {profileFits,validProfile,limits} from './profiles.js?v=2';
 // Dimensions in mm, mass in kg. All packing is a geometric planning model.
 export const uid=()=>globalThis.crypto?.randomUUID?.()??Math.random().toString(36).slice(2);
-export const box=(p,m)=>({x:p.x,y:p.y,z:p.z??0,l:p.rot?m.w:m.l,w:p.rot?m.l:m.w,h:m.h});
+export const box=(p,m)=>({x:p.x,y:p.y,z:p.z??0,l:p.rot?m.w:m.l,w:p.rot?m.l:m.w,h:m.h+(m.wheelH??0)});
 const EPS=1e-7;
 export const overlaps=(a,b)=>a.x<b.x+b.l-EPS&&a.x+a.l>b.x+EPS&&a.y<b.y+b.w-EPS&&a.y+a.w>b.y+EPS&&a.z<b.z+b.h-EPS&&a.z+a.h>b.z+EPS;
 const contains=(a,b)=>a.x<=b.x+EPS&&a.y<=b.y+EPS&&a.x+a.l>=b.x+b.l-EPS&&a.y+a.w>=b.y+b.w-EPS;
@@ -33,7 +33,7 @@ export function geometryErrors(v,b,m,rot,gap=0){
 // Leere Auflast = Projektstandard (pack.defaultTop: 'own' = eigenes Gewicht, 'none' = unbegrenzt, Zahl = kg).
 export function effectiveTop(s,m){if(m.top!=null)return m.top;const d=s.pack?.defaultTop??'own';return d==='none'?Infinity:d==='own'?m.kg:d}
 export function stackGraph(s,ps){
- const nodes=ps.map(p=>{const m=material(s,p);return {p,m:m&&m.top==null?{...m,top:effectiveTop(s,m)}:m}}).filter(n=>n.m).map(n=>({...n,b:box(n.p,n.m),parent:null,children:[],load:0,unknown:false,highest:n.p.z+n.m.h,depth:1,issues:[]}));
+ const nodes=ps.map(p=>{const m=material(s,p);return {p,m:m&&m.top==null?{...m,top:effectiveTop(s,m)}:m}}).filter(n=>n.m).map(n=>({...n,b:box(n.p,n.m),parent:null,children:[],load:0,unknown:false,highest:n.p.z+n.m.h+(n.m.wheelH??0),depth:1,issues:[]}));
  for(const n of nodes){
   if(n.b.z<=EPS)continue;
   const supports=nodes.filter(a=>a!==n&&Math.abs(a.b.z+a.b.h-n.b.z)<EPS&&contains(a.b,n.b));
@@ -111,7 +111,7 @@ function groupRange(v,nodes,m,opt,size){
 }
 const MAX_CHECKS=240000;
 function findPosition(v,nodes,m,opt,strategy,budget){
- const reasons=new Set(),gap=opt.gap,rank=rankOf(opt,m),rear=opt.ordered&&opt.groups.length>1&&rank===opt.groups.length-1;
+ const reasons=new Set(),gap=opt.gap;
  if(m.kg==null)return {reasons:['weight']};
  if(v.payload==null)return {reasons:['payloadUnknown']};
  if(nodes.some(n=>n.m.kg==null))return {reasons:['weight']};
@@ -121,7 +121,7 @@ function findPosition(v,nodes,m,opt,strategy,budget){
  let best=null,score=null;
  const orientations=strategy.rotFirst?[...variants(m)].reverse():variants(m);
  for(const rot of orientations){
-  const l=rot?m.w:m.l,w=rot?m.l:m.w,h=m.h;
+  const l=rot?m.w:m.l,w=rot?m.l:m.w,h=m.h+(m.wheelH??0);
   if(w>v.doorW||h>v.doorH){reasons.add('door');continue}
   if(l+2*gap>v.l+EPS||w+2*gap>v.w+EPS||h>v.h+EPS){reasons.add(gap?'clearance':'bounds');continue}
   const [min,max]=groupRange(v,nodes,m,opt,l);
@@ -137,11 +137,9 @@ function findPosition(v,nodes,m,opt,strategy,budget){
     const ge=geometryErrors(v,b,m,rot,gap);if(ge.length){ge.forEach(e=>reasons.add(e));return}
     const se=spatialErrors(b,nodes,gap,'');if(se.length){se.forEach(e=>reasons.add(e));return}
     if(z>0&&(!n||!contains(n.b,b)||!chainAllows(n,m,b,opt))){reasons.add('stack');return}
-    // Favor the rear edge for the final ordered group; compact other groups frontward.
-    const dist=rear?v.l-x-l:x;
-    const target=opt.ordered&&!opt.strict&&opt.groups.length>1?rank/(opt.groups.length-1)*(v.l-l):null;
-    const horizontal=target==null?dist:Math.abs(x-target);
-    const vector=[strategy.stackFirst?(z>0?0:1):(z===0?0:1),horizontal,strategy.rotFirst?!rot:rot,y,z];
+    // Wie beim echten Laden immer von der Stirnwand zum Heck: erst kleinstes X, dann Höhe und Breite der Reihe füllen.
+    // Gruppen und Strategien ordnen nur innerhalb dieser Regel.
+    const vector=[Math.round(x),strategy.stackFirst?-z:z,y,strategy.rotFirst?!rot:rot];
     if(!score||compareVector(vector,score)<0){score=vector;best={x,y,z,rot}}
    };
    if(z>0){
@@ -156,7 +154,7 @@ function findPosition(v,nodes,m,opt,strategy,budget){
      }
     }
    }else{
-    const xs=[...new Set([...axisCandidates(v,nodes,m,'x',0,l,h,gap),min,max])].sort((a,b)=>rear?b-a:a-b);
+    const xs=[...new Set([...axisCandidates(v,nodes,m,'x',0,l,h,gap),min,max])].sort((a,b)=>a-b);
     const ys=axisCandidates(v,nodes,m,'y',0,w,h,gap);
     for(const x of xs){if(budget.remaining<=0)break;if(x<min-EPS||x>max+EPS)continue;for(const y of ys){if(budget.remaining<=0)break;consider(x,y)}}
    }
@@ -251,8 +249,8 @@ export function validate(s){
  const group=n=>typeof n==='string'&&n.length<=120&&n===n.trim();
  const p=s.pack;
  if(p!==undefined&&(!p||typeof p!=='object'||!Array.isArray(p.groups)||p.groups.length>500||new Set(p.groups).size!==p.groups.length||!p.groups.every(group)||!['ordered','strict','stacking','sameGroup','repack'].every(k=>bool(p[k]))||p.gap!==undefined&&(!Number.isFinite(p.gap)||p.gap<0||p.gap>500)||p.maxLayers!==undefined&&(!Number.isInteger(p.maxLayers)||p.maxLayers<1||p.maxLayers>10)||p.defaultTop!==undefined&&!(p.defaultTop==='own'||p.defaultTop==='none'||Number.isFinite(p.defaultTop)&&p.defaultTop>=0)))throw Error('Invalid packing settings');
- if(!unique(s.vehicles)||!unique(s.materials)||!s.vehicles.every(v=>dim(v)&&mass(v.payload)&&mass(v.doorW)&&mass(v.doorH)&&(v.profiles===undefined||(Array.isArray(v.profiles)&&v.profiles.length<=500&&v.profiles.every(r=>validProfile(v,r))))&&(v.depts===undefined||Array.isArray(v.depts)&&v.depts.length<=50&&v.depts.every(d=>typeof d==='string'&&d.length<=120))&&Array.isArray(v.obstacles)&&v.obstacles.every(o=>o&&dim(o)&&[o.x,o.y,o.z].every(Number.isFinite)))||
- !s.materials.every(m=>dim(m)&&mass(m.kg)&&mass(m.top)&&mass(m.maxStackHeight)&&Number.isInteger(m.qty)&&m.qty>=0&&m.qty<=10000&&Number.isFinite(m.priority)&&['onTop','rollers','wheelStack'].every(k=>bool(m[k]))&&(m.group===undefined||group(m.group))&&(m.dept===undefined||typeof m.dept==='string')))throw Error('Invalid library');
+ if(!unique(s.vehicles)||!unique(s.materials)||!s.vehicles.every(v=>dim(v)&&mass(v.payload)&&mass(v.doorW)&&mass(v.doorH)&&(v.profiles===undefined||(Array.isArray(v.profiles)&&v.profiles.length<=500&&v.profiles.every(r=>validProfile(v,r))))&&(v.depts===undefined||Array.isArray(v.depts)&&v.depts.length<=50&&v.depts.every(d=>typeof d==='string'&&d.length<=120))&&(v.lashing===undefined||Array.isArray(v.lashing)&&v.lashing.length<=500&&v.lashing.every(o=>o&&typeof o.name==='string'&&['floor','wall','rail'].includes(o.kind)&&[o.x,o.y,o.z,o.l].every(n=>Number.isFinite(n)&&n>=0)&&mass(o.daN)))&&Array.isArray(v.obstacles)&&v.obstacles.every(o=>o&&dim(o)&&[o.x,o.y,o.z].every(Number.isFinite)))||
+ !s.materials.every(m=>dim(m)&&mass(m.kg)&&mass(m.top)&&mass(m.maxStackHeight)&&mass(m.wheelH)&&Number.isInteger(m.qty)&&m.qty>=0&&m.qty<=10000&&Number.isFinite(m.priority)&&['onTop','rollers','wheelStack'].every(k=>bool(m[k]))&&(m.group===undefined||group(m.group))&&(m.dept===undefined||typeof m.dept==='string')))throw Error('Invalid library');
  if(new Set(s.placements.map(p=>p.id)).size!==s.placements.length||!s.placements.every(p=>safeId(p.id)&&s.vehicles.some(v=>v.id===p.vid)&&material(s,p)&&[p.x,p.y,p.z].every(Number.isFinite)))throw Error('Invalid placement');
  if(s.materials.some(m=>s.placements.filter(p=>p.mid===m.id).length>m.qty))throw Error('Quantity exceeded');
  return s;
