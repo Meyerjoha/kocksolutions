@@ -43,7 +43,7 @@
   /* ---------- Zustand ---------- */
   const S = BR.S = {
     p: C.emptyProject(), view: 'rack', rackId: null, unitId: null, libSel: null, armed: null,
-    cable: { pending: null, trace: null, signal: '', group: '' }, power: { scenario: '' }, globalLib: [], libFilter: '', libOpen: { sample: false }, view3d: false
+    cable: { pending: null, trace: null, signal: '', group: '' }, power: { scenario: '' }, globalLib: [], libFilter: '', libOpen: { sample: false, adamhall: false }, libGroupBy: 'type', view3d: false
   };
   let undo = [], redo = [];
 
@@ -258,13 +258,29 @@
     const globIds = new Set(S.globalLib.map((d) => d.Id));
     const samples = SAMPLES.sampleDevices().filter((d) => !inProj.has(d.Id) && !globIds.has(d.Id));
     const common = commonDevices().filter((d) => !inProj.has(d.Id) && !globIds.has(d.Id));
-    return [['Im Projekt', 'proj', S.p.Library], ['Meine Geräte', 'global', glob], ['Gängige Geräte', 'common', common], ['Beispielgeräte (Demo)', 'sample', samples]];
+    const ah = adamHall().filter((d) => !inProj.has(d.Id) && !globIds.has(d.Id));
+    return [['Im Projekt', 'proj', S.p.Library], ['Meine Geräte', 'global', glob], ['Gängige Geräte', 'common', common], ['Adam Hall 19" Parts', 'adamhall', ah], ['Beispielgeräte (Demo)', 'sample', samples]];
   }
-  let commonCache = null;
+  let commonCache = null, ahCache = null;
   const commonDevices = () => commonCache || (commonCache = window.BRDevices ? window.BRDevices.commonDevices() : []);
+  const adamHall = () => ahCache || (ahCache = window.BRDevices && window.BRDevices.adamHallParts ? window.BRDevices.adamHallParts() : []);
   function findAnyDevice(id) {
-    return S.p.Library.find((d) => d.Id === id) || S.globalLib.find((d) => d.Id === id) || commonDevices().find((d) => d.Id === id) || SAMPLES.sampleDevices().find((d) => d.Id === id) || null;
+    return S.p.Library.find((d) => d.Id === id) || S.globalLib.find((d) => d.Id === id) || commonDevices().find((d) => d.Id === id) || adamHall().find((d) => d.Id === id) || SAMPLES.sampleDevices().find((d) => d.Id === id) || null;
   }
+  // Gruppen der Bibliothek: nach Gerätetyp (Standard) oder Hersteller
+  const TYPE_OF = { Stagebox: 'Stageboxen & I/O', Mischpult: 'Mischpulte', Funk: 'Funk & In-Ear', 'Verstärker': 'Verstärker', Prozessor: 'Signalprozessoren', Netzwerk: 'Netzwerk',
+    Licht: 'Licht & DMX', Video: 'Video', Intercom: 'Intercom', Strom: 'Strom & USV', 'Zubehör': 'Rackzubehör' };
+  const TYPE_ORDER = ['Mischpulte', 'Stageboxen & I/O', 'Funk & In-Ear', 'Verstärker', 'Signalprozessoren', 'Netzwerk', 'Licht & DMX', 'Video', 'Intercom', 'Strom & USV', 'Rackzubehör',
+    'Schubladen', 'Fachböden', 'Blindplatten', 'Lüftung & Lüfter', 'Sonderblenden', 'Rackboxen', 'Rackleuchten', 'Stromverteiler'];
+  const typeGroup = (d) => d.Group || TYPE_OF[d.Category] || d.Category || 'Sonstiges';
+  function groupItems(items, by) {
+    const key = by === 'maker' ? (d) => d.Manufacturer || 'Ohne Hersteller' : typeGroup;
+    const names = [...new Set(items.map(key))];
+    const rank = (n) => { const i = TYPE_ORDER.indexOf(n); return i < 0 ? 999 : i; };
+    names.sort((a, b) => by === 'maker' ? a.localeCompare(b, 'de') : rank(a) - rank(b) || a.localeCompare(b, 'de'));
+    return names.map((n) => [n, items.filter((d) => key(d) === n)]);
+  }
+  BR.typeGroup = typeGroup;
   // kleine Frontansicht für Bibliothek und Eigenschaften
   function thumb(d, width = 132, side = 'Front') {
     const w = Math.min(482.6, d.Width) * MM, h = d.Units * RH;
@@ -563,16 +579,20 @@
     const libItem = (d) => `
         <button type="button" class="item lib${S.libSel === d.Id ? ' sel' : ''}" draggable="true" data-lib="${esc(d.Id)}" title="Auf ein Rack ziehen oder auswählen">
           ${thumb(d, 92)}
-          <span class="grow"><span class="t">${esc(d.Model)}</span><span class="s">${esc(d.Manufacturer)} · ${d.Units} HE${d.Category ? ' · ' + esc(d.Category) : ''}</span></span>
+          <span class="grow"><span class="t">${esc(d.Model)}</span><span class="s">${esc(d.Manufacturer)} · ${d.Units} HE${d.Depth != null ? ' · ' + d.Depth + ' mm' : ''}</span></span>
         </button>`;
     const libHtml = libraryEntries().map(([title, src, list]) => {
-      const items = list.filter((d) => !q || (d.Manufacturer + ' ' + d.Model + ' ' + d.Category).toLowerCase().includes(q));
+      const items = list.filter((d) => !q || (d.Manufacturer + ' ' + d.Model + ' ' + d.Category + ' ' + typeGroup(d)).toLowerCase().includes(q));
       if (!items.length) return '';
       const open = q || S.libOpen[src] !== false;
       let body;
-      if (src === 'common') {
-        const cats = [...new Set(items.map((d) => d.Category))];
-        body = cats.map((c) => `<div class="cat-title">${esc(c)}</div><div class="list">${items.filter((d) => d.Category === c).map(libItem).join('')}</div>`).join('');
+      if (src === 'common' || src === 'adamhall') {
+        const by = src === 'common' ? S.libGroupBy : 'type';
+        const sw = src === 'common' ? `<div class="group-by" role="group" aria-label="Gruppieren nach">Gruppieren: <button type="button" class="mini" data-groupby="type" aria-pressed="${by === 'type'}">Typ</button><button type="button" class="mini" data-groupby="maker" aria-pressed="${by === 'maker'}">Hersteller</button></div>` : '';
+        body = sw + groupItems(items, by).map(([n, list]) => {
+          const k = src + ':' + n;
+          return `<details class="lib-sub" data-sub="${esc(k)}" ${q || S.libOpen[k] ? 'open' : ''}><summary class="cat-title">${esc(n)} <span class="chip">${list.length}</span></summary><div class="list">${list.map(libItem).join('')}</div></details>`;
+        }).join('');
       } else body = `<div class="list">${items.map(libItem).join('')}</div>`;
       return `<details class="lib-group" data-group="${src}" ${open ? 'open' : ''}><summary class="group-title">${esc(title)} <span class="chip">${items.length}</span></summary>${body}</details>`;
     }).join('');
@@ -704,6 +724,8 @@
     on('v2d', () => { S.view3d = false; render(); });
     on('v3d', () => { S.view3d = true; render(); });
     $$('details.lib-group', root).forEach((el) => el.addEventListener('toggle', () => { S.libOpen[el.dataset.group] = el.open; }));
+    $$('details.lib-sub', root).forEach((el) => el.addEventListener('toggle', () => { S.libOpen[el.dataset.sub] = el.open; }));
+    $$('[data-groupby]', root).forEach((b) => b.addEventListener('click', () => { S.libGroupBy = b.dataset.groupby; render(); }));
     const u = S.unitId ? C.unitById(p, S.unitId) : null;
     if (u) {
       on('move', () => moveUnit(u.Id));

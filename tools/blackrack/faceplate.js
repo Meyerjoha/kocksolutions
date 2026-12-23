@@ -21,6 +21,7 @@
     [/netgear/i, { face: '#24272c', text: '#e8eaed', accent: '#6fa8ff', label: 'NETGEAR' }],
     [/ma lighting/i, { face: '#1a1b1d', text: '#f3f3f3', accent: '#f6c500', label: 'MA' }],
     [/blackmagic/i, { face: '#2a2b2e', text: '#f3f3f3', accent: '#ff7a00', label: 'Blackmagicdesign' }],
+    [/adam hall/i, { face: '#17181a', text: '#d9dbde', accent: '#9aa0a8', label: '' }],
     [/kock/i, { face: '#1e2024', text: '#f4f3f0', accent: '#f2a93b', label: 'KOCK' }]
   ];
   function brand(d) {
@@ -181,6 +182,142 @@
   const knob = (cx, cy, r) => `<circle cx="${r1(cx)}" cy="${r1(cy + 1)}" r="${r1(r)}" fill="#000" opacity=".5"/><circle cx="${r1(cx)}" cy="${r1(cy)}" r="${r1(r)}" fill="url(#br-screw)"/><circle cx="${r1(cx)}" cy="${r1(cy)}" r="${r1(r * 0.62)}" fill="#25272b"/><line x1="${r1(cx)}" y1="${r1(cy - r * 0.6)}" x2="${r1(cx)}" y2="${r1(cy - r * 0.2)}" stroke="#ddd" stroke-width="1"/>`;
   const led = (cx, cy, r, col) => `<circle cx="${r1(cx)}" cy="${r1(cy)}" r="${r1(r * 2.2)}" fill="${col}" opacity=".25" filter="url(#br-glow)"/><circle cx="${r1(cx)}" cy="${r1(cy)}" r="${r1(r)}" fill="${col}"/>`;
 
+
+  /* ---------- Rackzubehör (Schubladen, Blenden, Leuchten, Stromverteiler) ---------- */
+  function accessoryLook(d, cat, m) {
+    if (/strom|licht|zubeh/.test(cat) === false) return null;
+    if (/pdu|stromleiste|steckdosen/i.test(m)) return { k: 'pdu', n: parseInt((m.match(/(\d+)\s*×/) || m.match(/pdu\s*(\d+)/i) || [0, 8])[1], 10) || 8, iec: /c13|kaltger/i.test(m), cee: /cee/i.test(m) };
+    if (/conditioner|pcl|pcs/i.test(m)) return { k: 'cond', meter: /pro|v\/a/i.test(m), light: /pcl/i.test(m) };
+    if (/rack light|leuchte/i.test(m)) return { k: 'light', gn: /gn|schwanenhals/i.test(m), col: /blau|blue/i.test(m) ? '#5aa9ff' : /mc|farbwechsel/i.test(m) ? 'mc' : '#fff6e0' };
+    if (/fan/i.test(m)) return { k: 'fan', n: parseInt((m.match(/fan\s*(\d)/i) || m.match(/(\d) lüfter/i) || [0, 1])[1], 10) || 1 };
+    if (/drawer|schublade|keyboard/i.test(m)) return { k: 'drawer', lock: !/eco/i.test(m), ergo: /ergo/i.test(m), cl: /c-lock/i.test(m), dbl: /double/i.test(m), kb: /keyboard/i.test(m) };
+    if (/tray|fachboden|shelf|bag|kopfhörer/i.test(m)) return { k: 'tray', bag: /bag/i.test(m) };
+    if (/breaker|sicherungs/i.test(m)) return { k: 'breaker' };
+    if (/rack box|rackbox/i.test(m)) return { k: 'box', vent: /vent/i.test(m), snap: /snap/i.test(m) };
+    if (/plexi/i.test(m)) return { k: 'plexi' };
+    if (/brush/i.test(m)) return { k: 'brush' };
+    if (/\bd(8|12|16|24)\b/i.test(m)) return { k: 'dholes', n: parseInt(m.match(/\bd(8|12|16|24)\b/i)[1], 10) };
+    if (/round|lochblech|safety/i.test(m)) return { k: 'round', fine: /fein|safety|vr\)/i.test(m) };
+    if (/lüft|vent|horizontal|vertical/i.test(m)) return { k: 'vent', vertical: /vertical/i.test(m) };
+    if (/pan|blind|blende|cover|schutzbox/i.test(m)) return { k: 'blank', u: /u pan|u-blende/i.test(m) };
+    return null;
+  }
+  function drawLook(L, d, x, y, W, h, ix, iy, iw, ih, ax, ay, aw, ah, s) {
+    let o = '';
+    const cx = x + W / 2, cy = y + h / 2;
+    const handle = (hx, hy, w) => `<rect x="${r1(hx - w / 2)}" y="${r1(hy - 3 * s + 1)}" width="${r1(w)}" height="${r1(6 * s)}" rx="${r1(3 * s)}" fill="#000" opacity=".5"/><rect x="${r1(hx - w / 2)}" y="${r1(hy - 3 * s)}" width="${r1(w)}" height="${r1(6 * s)}" rx="${r1(3 * s)}" fill="url(#br-metal-v)"/>`;
+    const lock = (lx, ly) => `<circle cx="${r1(lx)}" cy="${r1(ly)}" r="${r1(4 * s)}" fill="url(#br-screw)"/><rect x="${r1(lx - 0.6 * s)}" y="${r1(ly - 2.4 * s)}" width="${r1(1.2 * s)}" height="${r1(4.8 * s)}" fill="#2a2a2a"/>`;
+    switch (L.k) {
+      case 'drawer': {
+        const fx = x + 19 * s, fw = W - 38 * s, fy = y + 2 * s, fh = h - 4 * s;
+        o += `<rect x="${r1(fx)}" y="${r1(fy)}" width="${r1(fw)}" height="${r1(fh)}" rx="2" fill="#000" opacity=".25"/><rect x="${r1(fx + 1)}" y="${r1(fy + 1)}" width="${r1(fw - 2)}" height="${r1(fh - 2)}" rx="2" fill="none" stroke="#fff" stroke-opacity=".08"/>`;
+        if (L.dbl) o += `<line x1="${r1(fx)}" x2="${r1(fx + fw)}" y1="${r1(fy + fh * 0.4)}" y2="${r1(fy + fh * 0.4)}" stroke="#000" stroke-opacity=".7"/>`;
+        if (L.ergo) o += `<rect x="${r1(fx + 10 * s)}" y="${r1(fy + fh - 10 * s)}" width="${r1(fw - 20 * s)}" height="${r1(7 * s)}" rx="${r1(2 * s)}" fill="#050505"/>`;
+        else o += handle(cx, L.dbl ? fy + fh * 0.7 : cy, Math.min(120 * s, fw * 0.35));
+        if (L.dbl) o += handle(cx, fy + fh * 0.2, 60 * s);
+        if (L.kb) o += `<rect x="${r1(fx + fw * 0.15)}" y="${r1(fy + 3 * s)}" width="${r1(fw * 0.7)}" height="${r1(4 * s)}" rx="${r1(2 * s)}" fill="#000"/>`;
+        if (L.cl) for (let i = 0; i < 3; i++) o += `<rect x="${r1(fx + fw - 40 * s + i * 9 * s)}" y="${r1(cy - 5 * s)}" width="${r1(7 * s)}" height="${r1(10 * s)}" rx="1" fill="url(#br-metal-v)"/><text x="${r1(fx + fw - 36.5 * s + i * 9 * s)}" y="${r1(cy + 3 * s)}" text-anchor="middle" font-size="${r1(7 * s)}" fill="#222" font-family="JetBrains Mono,monospace">${i}</text>`;
+        else if (L.lock) o += lock(fx + fw - 22 * s, cy);
+        break;
+      }
+      case 'tray': {
+        o += `<rect x="${r1(x + 16 * s)}" y="${r1(y + 1)}" width="${r1(W - 32 * s)}" height="${r1(h - 2)}" fill="url(#br-void)"/>`;
+        o += `<rect x="${r1(x + 16 * s)}" y="${r1(y + h - 9 * s)}" width="${r1(W - 32 * s)}" height="${r1(7 * s)}" fill="url(#br-metal-v)" opacity=".9"/>`;
+        if (L.bag) o += `<rect x="${r1(x + 40 * s)}" y="${r1(y + 4 * s)}" width="${r1(W - 80 * s)}" height="${r1(h - 15 * s)}" rx="${r1(6 * s)}" fill="#2b2d31" stroke="#111"/><line x1="${r1(x + 40 * s)}" x2="${r1(x + W - 40 * s)}" y1="${r1(y + 12 * s)}" y2="${r1(y + 12 * s)}" stroke="#444" stroke-dasharray="3 2"/>`;
+        break;
+      }
+      case 'vent': {
+        if (L.vertical) {
+          const n = Math.floor((iw - 20 * s) / (7 * s));
+          for (let i = 0; i < n; i++) o += `<rect x="${r1(ix + 10 * s + i * 7 * s)}" y="${r1(iy + 3 * s)}" width="${r1(3 * s)}" height="${r1(ih - 6 * s)}" rx="${r1(1.5 * s)}" fill="#050505"/>`;
+        } else o += vents(ix, iy, iw, ih, s, '#050505');
+        break;
+      }
+      case 'round': {
+        const pitch = (L.fine ? 5 : 10) * s, r = (L.fine ? 1.6 : 3.6) * s;
+        for (let yy = iy + pitch / 2; yy < iy + ih - r; yy += pitch) for (let xx = ix + pitch / 2 + 6 * s; xx < ix + iw - 6 * s; xx += pitch) o += `<circle cx="${r1(xx)}" cy="${r1(yy)}" r="${r1(r)}" fill="#050505"/>`;
+        break;
+      }
+      case 'plexi':
+        o += `<rect x="${r1(ix + 6 * s)}" y="${r1(iy)}" width="${r1(iw - 12 * s)}" height="${r1(ih)}" rx="2" fill="#0b1418" opacity=".85" stroke="#4a5a62" stroke-opacity=".6"/><path d="M${r1(ix + iw * 0.2)} ${r1(iy)} l${r1(ih * 0.6)} 0 l${r1(-ih * 0.6)} ${r1(ih)} l${r1(-ih * 0.3)} 0 z" fill="#fff" opacity=".07"/>`;
+        break;
+      case 'brush': {
+        const by = cy - Math.min(ih * 0.3, 8 * s), bh = Math.min(ih * 0.6, 16 * s);
+        o += `<rect x="${r1(ix + 30 * s)}" y="${r1(by)}" width="${r1(iw - 60 * s)}" height="${r1(bh)}" rx="${r1(bh / 2)}" fill="#050505"/>`;
+        for (let xx = ix + 32 * s; xx < ix + iw - 32 * s; xx += 2.2 * s) o += `<line x1="${r1(xx)}" x2="${r1(xx + 0.6 * s)}" y1="${r1(by + 1)}" y2="${r1(by + bh - 1)}" stroke="#3a3a3a" stroke-width=".6"/>`;
+        o += `<line x1="${r1(ix + 30 * s)}" x2="${r1(ix + iw - 30 * s)}" y1="${r1(cy)}" y2="${r1(cy)}" stroke="#000" stroke-width="${r1(1.2 * s)}"/>`;
+        break;
+      }
+      case 'dholes': {
+        const rows = h > 50 * s ? 2 : 1, per = Math.ceil(L.n / rows), gap = (iw - 40 * s) / per;
+        for (let r = 0; r < rows; r++) for (let i = 0; i < per && r * per + i < L.n; i++) {
+          const hx = ix + 20 * s + gap * (i + 0.5), hy = rows === 1 ? cy : iy + ih * (r === 0 ? 0.28 : 0.72);
+          o += `<circle cx="${r1(hx)}" cy="${r1(hy)}" r="${r1(12 * s)}" fill="#050505"/><circle cx="${r1(hx - 9.5 * s)}" cy="${r1(hy - 9.5 * s)}" r="${r1(1.4 * s)}" fill="#050505"/><circle cx="${r1(hx + 9.5 * s)}" cy="${r1(hy + 9.5 * s)}" r="${r1(1.4 * s)}" fill="#050505"/>`;
+        }
+        break;
+      }
+      case 'fan': {
+        const fr = Math.min(ih / 2 - 2 * s, 58 * s), n = L.n;
+        for (let i = 0; i < n; i++) {
+          const fx = cx + (i - (n - 1) / 2) * (fr * 2 + 12 * s);
+          o += `<circle cx="${r1(fx)}" cy="${r1(cy)}" r="${r1(fr)}" fill="#050505"/>`;
+          for (let k = 1; k <= 4; k++) o += `<circle cx="${r1(fx)}" cy="${r1(cy)}" r="${r1(fr * k / 4.4)}" fill="none" stroke="#3b3d41" stroke-width="${r1(1.4 * s)}"/>`;
+          o += `<line x1="${r1(fx - fr)}" x2="${r1(fx + fr)}" y1="${r1(cy)}" y2="${r1(cy)}" stroke="#3b3d41" stroke-width="${r1(1.2 * s)}"/><line x1="${r1(fx)}" x2="${r1(fx)}" y1="${r1(cy - fr)}" y2="${r1(cy + fr)}" stroke="#3b3d41" stroke-width="${r1(1.2 * s)}"/>`;
+        }
+        break;
+      }
+      case 'breaker': {
+        const bw = 18 * s, bx = Math.max(ix + 20 * s, ax + 4 * s), n = Math.floor((ix + iw - 20 * s - bx) / bw);
+        o += `<rect x="${r1(bx)}" y="${r1(cy - 23 * s)}" width="${r1(n * bw)}" height="${r1(46 * s)}" fill="#050505"/>`;
+        for (let i = 0; i < Math.min(n, 12); i++) o += `<rect x="${r1(bx + 1 * s + i * bw)}" y="${r1(cy - 22 * s)}" width="${r1(bw - 2 * s)}" height="${r1(44 * s)}" fill="#e9e9e4"/><rect x="${r1(bx + 5 * s + i * bw)}" y="${r1(cy - 6 * s)}" width="${r1(bw - 10 * s)}" height="${r1(12 * s)}" fill="${i % 4 === 0 ? '#c62828' : '#2f2f2f'}"/>`;
+        break;
+      }
+      case 'box':
+        o += `<rect x="${r1(x + 18 * s)}" y="${r1(y + 2 * s)}" width="${r1(W - 36 * s)}" height="${r1(h - 4 * s)}" rx="2" fill="none" stroke="#000" stroke-opacity=".6"/>`;
+        if (L.vent) o += vents(x + 60 * s, iy, W - 120 * s, ih, s, '#050505');
+        if (L.snap) for (const lx of [x + 30 * s, x + W - 42 * s]) o += `<rect x="${r1(lx)}" y="${r1(cy - 8 * s)}" width="${r1(12 * s)}" height="${r1(16 * s)}" rx="2" fill="url(#br-metal-v)"/>`;
+        break;
+      case 'blank':
+        if (L.u) o += `<rect x="${r1(x + 1)}" y="${r1(y + h - 3 * s)}" width="${r1(W - 2)}" height="${r1(2 * s)}" fill="#000" opacity=".35"/>`;
+        break;
+      case 'light': {
+        if (L.gn) {
+          for (const lx of [x + W * 0.33, x + W * 0.67]) o += `<path d="M${r1(lx)} ${r1(cy + 6 * s)} q${r1(-8 * s)} ${r1(-14 * s)} ${r1(10 * s)} ${r1(-16 * s)}" stroke="url(#br-metal-v)" stroke-width="${r1(3 * s)}" fill="none"/><circle cx="${r1(lx + 10 * s)}" cy="${r1(cy - 10 * s)}" r="${r1(3 * s)}" fill="${L.col === 'mc' ? '#ff7ad9' : L.col}" filter="url(#br-glow)"/>`;
+        } else {
+          const lw = iw * 0.62, lx = cx - lw / 2;
+          o += `<rect x="${r1(lx)}" y="${r1(y + h - 9 * s)}" width="${r1(lw)}" height="${r1(5 * s)}" rx="${r1(2 * s)}" fill="#0a0a0a"/>`;
+          const n = 24;
+          for (let i = 0; i < n; i++) {
+            const c = L.col === 'mc' ? `hsl(${i * 15} 90% 65%)` : L.col;
+            o += `<circle cx="${r1(lx + (i + 0.5) * lw / n)}" cy="${r1(y + h - 6.5 * s)}" r="${r1(1.4 * s)}" fill="${c}"/>`;
+          }
+          o += `<rect x="${r1(lx)}" y="${r1(y + h - 6 * s)}" width="${r1(lw)}" height="${r1(10 * s)}" fill="${L.col === 'mc' ? '#ff9de6' : L.col}" opacity=".18" filter="url(#br-glow)"/>`;
+        }
+        o += `<rect x="${r1(x + W - 60 * s)}" y="${r1(cy - 5 * s)}" width="${r1(16 * s)}" height="${r1(10 * s)}" rx="2" fill="#0a0a0a"/><rect x="${r1(x + W - 58 * s)}" y="${r1(cy - 3.5 * s)}" width="${r1(6 * s)}" height="${r1(7 * s)}" rx="1" fill="#d9d9d9"/>`;
+        break;
+      }
+      case 'pdu': {
+        const n = Math.max(1, Math.min(16, L.n));
+        const sx0 = ax + 4 * s, sw = Math.min(42 * s, (x + W - 60 * s - sx0) / n);
+        const sc = Math.min(s, (ah / 40) * 0.95, sw / (40 * s) * s);
+        for (let i = 0; i < n; i++) {
+          const conn = L.iec ? 'IEC' : 'Schuko';
+          o += connector({ Name: (L.iec ? 'C13 ' : 'Steckdose ') + (i + 1), Connector: conn, Signal: 'Strom', Direction: 'OUT', Id: 'pdu' + i }, sx0 + sw * (i + 0.5), cy, L.iec ? sc * 1.2 : sc, false);
+        }
+        o += `<rect x="${r1(x + W - 50 * s)}" y="${r1(cy - 7 * s)}" width="${r1(20 * s)}" height="${r1(14 * s)}" rx="2" fill="#111"/><rect x="${r1(x + W - 48 * s)}" y="${r1(cy - 5 * s)}" width="${r1(16 * s)}" height="${r1(10 * s)}" rx="1" fill="#c62828"/>`;
+        break;
+      }
+      case 'cond': {
+        o += `<rect x="${r1(cx - 30 * s)}" y="${r1(cy - 9 * s)}" width="${r1(60 * s)}" height="${r1(18 * s)}" rx="2" fill="#050505"/>`;
+        if (L.meter) o += `<text x="${r1(cx)}" y="${r1(cy + 4 * s)}" text-anchor="middle" font-size="${r1(11 * s)}" fill="#ff5a3c" font-family="JetBrains Mono,monospace">230V</text>`;
+        if (L.light) for (const lx of [x + 40 * s, x + W - 40 * s]) o += `<rect x="${r1(lx - 6 * s)}" y="${r1(y + 2 * s)}" width="${r1(12 * s)}" height="${r1(h - 4 * s)}" rx="2" fill="#2a2b2e"/><circle cx="${r1(lx)}" cy="${r1(y + h - 6 * s)}" r="${r1(2.5 * s)}" fill="#fff6e0" filter="url(#br-glow)"/>`;
+        o += `<rect x="${r1(x + W - 70 * s)}" y="${r1(cy - 7 * s)}" width="${r1(20 * s)}" height="${r1(14 * s)}" rx="2" fill="#111"/><rect x="${r1(x + W - 68 * s)}" y="${r1(cy - 5 * s)}" width="${r1(16 * s)}" height="${r1(10 * s)}" rx="1" fill="#c62828"/>`;
+        break;
+      }
+    }
+    return o;
+  }
+
   /* ---------- Hauptfunktion ---------- */
   // d: Gerät, side: 'Front'|'Rear', x/y: linke obere Ecke der 19"-Hüllkurve, s: px pro mm, h: Höhe in px
   function face(d, side, x, y, s, h, opts = {}) {
@@ -230,7 +367,7 @@
     const fsBrand = Math.min(big ? 10.5 * s * 1.25 : 7.6 * s * 1.25, ih * 0.42);
     const fsModel = Math.min(6.6 * s * 1.25, ih * 0.3);
     const fit = (t, fs, k) => { const est = String(t).length * fs * k, max = labelW - 4 * s; return est > max && max > 0 ? ` textLength="${r1(max)}" lengthAdjust="spacingAndGlyphs"` : ''; };
-    const ventPlate = /zubeh/.test(cat) && /lüft|vent|blind/i.test(model);
+    const ventPlate = /zubeh/.test(cat) && /lüft|vent|round|lochblech|safety|plexi|brush|blindplatte 1 he/i.test(model);
     if (!b.label) { if (!ventPlate || rear) o += `<text x="${r1(ix + 2 * s)}" y="${r1(iy + ih / 2 + fsModel * 0.35)}" font-family="Space Grotesk,Inter,sans-serif" font-weight="600" font-size="${r1(fsModel * 1.15)}" fill="${txt}" opacity=".8"${fit(d.Model, fsModel * 1.15, 0.55)}>${esc(d.Model)}</text>`; }
     else {
     o += `<text x="${r1(ix + 2 * s)}" y="${r1(iy + fsBrand + (big ? 2 * s : 0))}" font-family="Space Grotesk,Inter,sans-serif" font-weight="700" letter-spacing=".04em" font-size="${r1(fsBrand)}" fill="${rear ? txt : b.text}"${fit(b.label, fsBrand, 0.68)}>${esc(b.label)}</text>`;
@@ -243,7 +380,11 @@
     const ay = iy, ah = ih;
 
     // Kategorien
-    if (!rear) {
+    const look = accessoryLook(d, cat, model);
+    if (!rear && look) {
+      o += drawLook(look, d, x, y, W, h, ix, iy, iw, ih, ax, ay, aw, ah, s);
+      aw = 0;
+    } else if (!rear) {
       if (/funk/.test(cat)) {
         const ch = Math.max(1, Math.min(4, (d.Ports || []).filter((p) => p.Signal === 'Analog Audio' && p.Direction === 'OUT' && p.Side === 'Rear' && /xlr/i.test(p.Connector)).length || 2));
         const dw = Math.min(64 * s, (aw - 26 * s) / ch - 4 * s);
@@ -291,7 +432,7 @@
         else if (/fachboden|shelf/i.test(model)) o += `<rect x="${r1(ix)}" y="${r1(y + h - 8 * s)}" width="${r1(iw)}" height="${r1(5 * s)}" fill="#000" opacity=".45"/>`;
         aw = 0;
       } else if (/strom/.test(cat) && !ports.length) {
-        const n = 8;
+        const n = Math.max(1, Math.min(16, parseInt((model.match(/(\d+)\s*(?:×|x|s|ss)?\b/i) || model.match(/pdu\s*(\d+)/i) || [0, 8])[1], 10) || 8));
         const sw = Math.min(40 * s, aw / n);
         for (let i = 0; i < n; i++) o += connector({ Name: 'Schuko ' + (i + 1), Connector: 'Schuko', Signal: 'Strom', Direction: 'OUT', Id: 'sch' + i }, ax + sw * (i + 0.5), ay + ah / 2, Math.min(s, (ah / 40) * 0.95), false);
         aw = 0;
